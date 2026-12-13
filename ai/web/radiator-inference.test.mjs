@@ -216,3 +216,41 @@ test("rejects ONNX output tensors whose declared dimensions do not match their d
     else globalThis.document = originalDocument;
   }
 });
+
+
+test("falls back to WASM when WebGPU session initialization fails", async () => {
+  const { RadiatorOnnxDetector } = await import(
+    `data:text/javascript;base64,${Buffer.from(moduleSource).toString("base64")}`
+  );
+  const originalNavigator = globalThis.navigator;
+  Object.defineProperty(globalThis, "navigator", {
+    configurable: true,
+    value: { gpu: {} },
+  });
+  const providers = [];
+  const session = { inputNames: ["images"], outputNames: ["output"], async release() {} };
+  const ort = {
+    Tensor: class {},
+    InferenceSession: {
+      async create(_url, options) {
+        const provider = options.executionProviders[0];
+        providers.push(provider);
+        if (provider === "webgpu") throw new Error("GPU adapter unavailable");
+        return session;
+      },
+    },
+  };
+  try {
+    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model" });
+    await detector.load();
+    assert.deepEqual(providers, ["webgpu", "wasm"]);
+    assert.equal(detector.executionProvider, "wasm");
+    await detector.dispose();
+  } finally {
+    if (originalNavigator === undefined) delete globalThis.navigator;
+    else Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      value: originalNavigator,
+    });
+  }
+});
