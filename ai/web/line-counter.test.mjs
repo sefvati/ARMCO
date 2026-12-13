@@ -703,3 +703,19 @@ test("counts a real crossing across a one-frame detector dropout exactly once", 
   assert.equal(c.update([boxAt(80, 145)]).total, 1);
   assert.equal(c.update([boxAt(80, 165)]).total, 1);
 });
+
+test("keeps IoU association finite for very large valid boxes and rejects overflowing box areas", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 0, x2: 100, y2: 0 },
+    maxDistance: 1e155,
+  });
+  const huge = { x: 0, y: 0, width: 1e154, height: 1e154, score: 0.9 };
+  const overflow = { x: 0, y: 0, width: 1e200, height: 1e200, score: 0.99 };
+  const first = c.update([huge, { ...huge, score: 0.8 }, overflow]);
+  assert.equal(first.activeTracks.length, 1);
+  assert.equal(first.activeTracks[0].box.score, 0.9);
+  const next = c.update([{ ...huge, score: 0.95 }, overflow]);
+  assert.equal(next.activeTracks.length, 1);
+  assert.equal(next.activeTracks[0].id, first.activeTracks[0].id);
+  assert.equal(next.activeTracks[0].box.score, 0.95);
+});
