@@ -40,6 +40,12 @@ export function decodeYolo26(output, options = {}) {
     }
   }
 
+  for (const [name, value] of Object.entries({ padX, padY })) {
+    if (!Number.isFinite(value) || value < 0) {
+      throw new TypeError(`Invalid ${name}: expected a finite non-negative number.`);
+    }
+  }
+
   // Accept a Float32Array, or the common [1, detections, 6] nested array.
   let rows;
   if (ArrayBuffer.isView(output)) {
