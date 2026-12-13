@@ -1,5 +1,5 @@
-const C="radiator-counter-v8";
-const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
+const C="radiator-counter-v9";
+const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 
 self.addEventListener("install",event=>{
