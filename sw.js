@@ -1,4 +1,4 @@
-const C="radiator-counter-v9";
+const C="radiator-counter-v10";
 const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 
