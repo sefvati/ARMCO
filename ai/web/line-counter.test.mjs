@@ -494,3 +494,24 @@ test("rejects invalid confidence and frame-limit configuration", () => {
   assert.throws(() => new RadiatorLineCounter({ line, maxMissedFrames: 1.5 }), /maxMissedFrames/);
   assert.throws(() => new RadiatorLineCounter({ line, maxDistance: Infinity }), /maxDistance/);
 });
+
+
+test("rejects non-finite re-identification and association weights", () => {
+  const line = { x1: 0, y1: 100, x2: 200, y2: 100 };
+  assert.throws(() => new RadiatorLineCounter({ line, reidMaxDistance: Infinity }), /reidMaxDistance/);
+  assert.throws(() => new RadiatorLineCounter({ line, reidMaxDistance: NaN }), /reidMaxDistance/);
+  assert.throws(() => new RadiatorLineCounter({ line, iouWeight: Infinity }), /iouWeight/);
+  assert.throws(() => new RadiatorLineCounter({ line, shapeWeight: NaN }), /shapeWeight/);
+  assert.throws(() => new RadiatorLineCounter({ line, velocitySmoothing: Infinity }), /velocitySmoothing/);
+});
+
+test("ignores detections with invalid confidence or overflowing bounds", () => {
+  const c = new RadiatorLineCounter({ line: { x1: 0, y1: 100, x2: 200, y2: 100 } });
+  const result = c.update([
+    { x: 10, y: 10, width: 20, height: 20, score: 1.01 },
+    { x: Number.MAX_VALUE, y: 10, width: Number.MAX_VALUE, height: 20, score: 0.9 },
+    { x: 10, y: 10, width: 20, height: 20, score: 0.9 },
+  ]);
+  assert.equal(result.activeTracks.length, 1);
+  assert.equal(result.activeTracks[0].box.x, 10);
+});
