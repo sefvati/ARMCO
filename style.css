@@ -104,3 +104,7 @@ footer{padding:22px 14px;color:#78909e;text-align:center;font-size:11px}
 footer{letter-spacing:.2px}
 footer span{color:#6fcfc5;font-weight:800;letter-spacing:1.5px;direction:ltr;display:inline-block}
 @media(max-width:520px){.app-header{padding:18px 14px}.header-inner{gap:10px}.brand-mark{width:40px;height:40px;flex-basis:40px}.header-status{padding:7px 8px;font-size:9px}.brand-copy .eyebrow{font-size:8px;letter-spacing:1px}.brand-copy p{font-size:10px}}
+
+.header-actions{position:relative;z-index:1;display:flex;align-items:center;gap:9px;margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end}
+.install-button{flex:0 0 auto;min-width:0;min-height:36px;padding:8px 12px;border:1px solid #7de2d2;background:linear-gradient(135deg,#24c6b5,#168f9b);font-size:11px;white-space:nowrap}
+@media(max-width:520px){.header-actions{gap:6px}.install-button{min-height:32px;padding:6px 9px;font-size:10px}.header-status{font-size:9px}}
