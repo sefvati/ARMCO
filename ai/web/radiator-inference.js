@@ -109,10 +109,27 @@ export class RadiatorOnnxDetector {
   }
 
   async load() {
-    this.session = await this.ort.InferenceSession.create(this.modelUrl, {
-      executionProviders: ["webgpu", "wasm"],
-      graphOptimizationLevel: "all",
-    });
+    // Prefer GPU acceleration when the browser exposes WebGPU, but never
+    // make WebGPU a hard requirement: many Android browsers need the WASM path.
+    const providers = [];
+    if (typeof navigator !== "undefined" && navigator.gpu) providers.push("webgpu");
+    providers.push("wasm");
+    let lastError;
+    for (const provider of providers) {
+      try {
+        this.session = await this.ort.InferenceSession.create(this.modelUrl, {
+          executionProviders: [provider],
+          graphOptimizationLevel: "all",
+        });
+        this.executionProvider = provider;
+        break;
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    if (!this.session) {
+      throw new Error(`Could not initialize ONNX Runtime (WebGPU/WASM): ${lastError?.message || lastError || "unknown error"}`);
+    }
     const input = this.session.inputNames?.[0];
     const output = this.session.outputNames?.[0];
     if (!input) throw new Error("ONNX model has no input.");
