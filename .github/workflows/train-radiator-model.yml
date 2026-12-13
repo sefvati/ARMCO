@@ -18,7 +18,6 @@ on:
     paths:
       - "dataset/**"
       - "ai/dataset.yaml"
-      - ".github/workflows/train-radiator-model.yml"
 
 permissions:
   contents: read
