@@ -251,7 +251,8 @@ export class RadiatorLineCounter {
         x: (current.center.x - track.center.x) / elapsed,
         y: (current.center.y - track.center.y) / elapsed,
       };
-      if (!track.counted && this.crossed(track.center, current.center)) {
+      const crossingStart = track.lastNonZeroCenter || track.center;
+      if (!track.counted && this.crossed(crossingStart, current.center)) {
         track.counted = true;
         this.total += 1;
         events.push({ type: "radiator_counted", trackId: match.id, total: this.total });
@@ -262,6 +263,9 @@ export class RadiatorLineCounter {
         y: alpha * track.velocity.y + (1 - alpha) * measuredVelocity.y,
       };
       track.previousCenter = track.center;
+      if (signedSide(current.center, this.line) !== 0) {
+        track.lastNonZeroCenter = current.center;
+      }
       track.center = current.center;
       track.box = current.detection;
       track.score = current.detection.score;
@@ -276,7 +280,8 @@ export class RadiatorLineCounter {
           x2: track.box.x + track.box.width, y2: track.box.y + track.box.height },
           vx: track.velocity.x, vy: track.velocity.y,
           lastSeenFrame: Math.max(0, this.frameIndex - track.missed),
-          counted: track.counted, age: track.age });
+          counted: track.counted, age: track.age,
+          lastNonZeroCenter: track.lastNonZeroCenter || track.center });
         this.tracks.delete(id);
       }
     }
@@ -288,12 +293,14 @@ export class RadiatorLineCounter {
     this.lostTracks = recovery.retained;
     for (const match of recovery.matches) {
       const old = match.track, {item,index} = remaining[match.detectionIndex];
-      const previous = old.previousCenter || {x:(old.box.x1+old.box.x2)/2,y:(old.box.y1+old.box.y2)/2};
+      const previous = old.lastNonZeroCenter || old.previousCenter
+        || {x:(old.box.x1+old.box.x2)/2,y:(old.box.y1+old.box.y2)/2};
       if (!old.counted && this.crossed(previous,item.center)) {
         old.counted = true; this.total += 1;
         events.push({type:"radiator_counted",trackId:old.id,total:this.total});
       }
       this.tracks.set(old.id,{id:old.id,center:item.center,previousCenter:previous,
+        lastNonZeroCenter: signedSide(item.center, this.line) !== 0 ? item.center : previous,
         velocity:{x:old.vx,y:old.vy},box:item.detection,score:item.detection.score,
         missed:0,age:(old.age||0)+Math.max(1,this.frameIndex-old.lastSeenFrame),counted:Boolean(old.counted)});
       matchedDetections.add(index);
@@ -307,6 +314,7 @@ export class RadiatorLineCounter {
         id,
         center: item.center,
         previousCenter: null,
+        lastNonZeroCenter: signedSide(item.center, this.line) !== 0 ? item.center : null,
         velocity: { x: 0, y: 0 },
         box: item.detection,
         score: item.detection.score,
