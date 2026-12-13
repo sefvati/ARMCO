@@ -11,6 +11,7 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - ".github/workflows/ai-dataset-qa.yml"
+      - ".github/workflows/train-radiator-model.yml"
   pull_request:
     paths:
       - "ai/**"
@@ -20,6 +21,7 @@ on:
       - "manifest.webmanifest"
       - "sw.js"
       - ".github/workflows/ai-dataset-qa.yml"
+      - ".github/workflows/train-radiator-model.yml"
 
 permissions:
   contents: read
