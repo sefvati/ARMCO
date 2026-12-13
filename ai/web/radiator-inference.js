@@ -154,9 +154,15 @@ export class RadiatorOnnxDetector {
 
   async detect(source) {
     if (!this.session) throw new Error("Call load() before detect().");
+    if (!source || typeof source !== "object") {
+      throw new TypeError("Source must be a video, image, or canvas element.");
+    }
     const originalWidth = source.videoWidth || source.naturalWidth || source.width;
     const originalHeight = source.videoHeight || source.naturalHeight || source.height;
-    if (!originalWidth || !originalHeight) throw new Error("Source image has no dimensions.");
+    if (!Number.isFinite(originalWidth) || !Number.isFinite(originalHeight) ||
+        originalWidth <= 0 || originalHeight <= 0) {
+      throw new Error("Source image dimensions must be finite positive numbers.");
+    }
 
     const size = this.inputSize;
     if (!this.canvas) {
