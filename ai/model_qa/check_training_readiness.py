@@ -21,21 +21,30 @@ def check_readiness(
         min_train_positive, min_val_positive, min_train_boxes,
         min_val_boxes, min_total_images,
     )
-    if any(value < 0 for value in thresholds):
-        raise ValueError("Readiness thresholds must be zero or greater.")
+    if any(type(value) is not int or value < 0 for value in thresholds):
+        raise ValueError("Readiness thresholds must be non-negative integers.")
+    if not isinstance(report, dict):
+        return ["Dataset audit report must be a JSON object."]
 
     errors: list[str] = []
     if report.get("ready_for_training") is not True:
         errors.append("Dataset integrity audit did not pass.")
 
+    raw_splits = report.get("splits")
+    if not isinstance(raw_splits, list):
+        raw_splits = []
+        errors.append("Dataset audit report has no valid split list.")
     splits = {
         item.get("split"): item
-        for item in report.get("splits", [])
-        if isinstance(item, dict)
+        for item in raw_splits
+        if isinstance(item, dict) and isinstance(item.get("split"), str)
     }
     train = splits.get("train", {})
     val = splits.get("val", {})
-    totals = report.get("totals", {})
+    totals = report.get("totals")
+    if not isinstance(totals, dict):
+        totals = {}
+        errors.append("Dataset audit report has no valid totals object.")
 
     checks = (
         ("train positive images", train.get("positive_images", 0), min_train_positive),
