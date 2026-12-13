@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);
 let count=0, countStream=null, dataStream=null;
-let records=JSON.parse(localStorage.getItem("rc_records")||"[]");
+function loadRecords(){try{const value=JSON.parse(localStorage.getItem("rc_records")||"[]");return Array.isArray(value)?value:[];}catch(_){return[];}}
+let records=loadRecords();
 let samples=[];
 const DB_NAME="RadiatorCounterDB", STORE="samples";
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:"id",autoIncrement:true});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
@@ -45,8 +46,8 @@ async function start(which){
 function photo(video){const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;c.getContext("2d").drawImage(video,0,0);return new Promise(resolve=>c.toBlob(resolve,"image/jpeg",.88));}
 $("startCamera").onclick=()=>start("count");$("stopCamera").onclick=()=>stop("count");$("captureCount").onclick=async()=>{if(!countStream)return;const b=await photo($("video"));const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="radiator-capture.jpg";a.click();URL.revokeObjectURL(u);};
 $("plus").onclick=()=>{count++;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("minus").onclick=()=>{count=Math.max(0,count-1);if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("reset").onclick=()=>{if(confirm("شمارش جاری صفر شود؟")){count=0;aiCountBase=0;if(aiTracker)aiTracker.reset();renderCount();}};$("applyAdjust").onclick=()=>{let n=parseInt($("adjust").value,10);if(Number.isInteger(n)&&n>=0){count=n;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();}};
-$("saveRecord").onclick=()=>{if(!count){alert("ابتدا تعداد را وارد کنید.");return;}records.push({op:$("operation").value,count,date:new Date().toLocaleString("fa-IR"),memo:$("memo").value.trim()});localStorage.setItem("rc_records",JSON.stringify(records));renderRecords();alert("عملیات ذخیره شد.");};
-$("clearRecords").onclick=()=>{if(confirm("سوابق پاک شوند؟")){records=[];localStorage.removeItem("rc_records");renderRecords();}};
+$("saveRecord").onclick=()=>{if(!count){alert("ابتدا تعداد را وارد کنید.");return;}records.push({op:$("operation").value,count,date:new Date().toLocaleString("fa-IR"),memo:$("memo").value.trim()});try{localStorage.setItem("rc_records",JSON.stringify(records));renderRecords();alert("عملیات ذخیره شد.");}catch(_){renderRecords();alert("گزارش در این نشست ثبت شد، اما ذخیره دائمی مرورگر در دسترس نیست.");}};
+$("clearRecords").onclick=()=>{if(confirm("سوابق پاک شوند؟")){records=[];try{localStorage.removeItem("rc_records");}catch(_){}renderRecords();}};
 $("exportCsv").onclick=()=>{if(!records.length){alert("گزارشی وجود ندارد.");return;}const rows=[["عملیات","تعداد","تاریخ","یادداشت"],...records.map(r=>[r.op,r.count,r.date,r.memo])];const csv="\uFEFF"+rows.map(x=>x.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"gozaresh-radiator.csv");};
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
 $("datasetCamera").onclick=()=>start("data");$("datasetStop").onclick=()=>stop("data");
