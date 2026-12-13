@@ -297,3 +297,46 @@ test("rejects invalid detector configuration before creating a session", async (
     );
   }
 });
+
+
+test("rejects non-finite or non-positive camera frame dimensions before canvas work", async () => {
+  const { RadiatorOnnxDetector } = await import(
+    `data:text/javascript;base64,${Buffer.from(moduleSource).toString("base64")}`
+  );
+  let canvasCreated = false;
+  const originalDocument = globalThis.document;
+  globalThis.document = {
+    createElement() {
+      canvasCreated = true;
+      throw new Error("canvas should not be created for invalid dimensions");
+    },
+  };
+  const session = {
+    inputNames: ["images"],
+    outputNames: ["output"],
+    async run() { throw new Error("inference should not run"); },
+    async release() {},
+  };
+  const ort = {
+    Tensor: class {},
+    InferenceSession: { async create() { return session; } },
+  };
+  try {
+    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 32 });
+    await detector.load();
+    for (const source of [
+      { videoWidth: 0, videoHeight: 8 },
+      { videoWidth: 8, videoHeight: Infinity },
+      { videoWidth: NaN, videoHeight: 8 },
+      { videoWidth: -8, videoHeight: 8 },
+      null,
+    ]) {
+      await assert.rejects(detector.detect(source), /Source|dimensions/);
+    }
+    assert.equal(canvasCreated, false);
+    await detector.dispose();
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  }
+});
