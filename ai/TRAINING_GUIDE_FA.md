@@ -38,6 +38,8 @@ python ai/model_qa/visualize_dataset.py ./dataset --output ./dataset_visual_revi
 
 workflow با نام `Train Radiator Detector` در GitHub Actions آماده شده است. این workflow از پوشهٔ `dataset/` یا آرشیو `ai/dataset.zip` استفاده می‌کند. آرشیو باید مستقیماً شامل `images/train`، `images/val`، `labels/train` و `labels/val` باشد؛ پوشهٔ اضافیِ والد داخل ZIP قرار ندهید. پس از افزودن دیتاست معتبر به مخزن، ممیزی، آموزش، ارزیابی، export و ذخیرهٔ artifact در همان اجرای workflow انجام می‌شود.
 
+پیش از شروع آموزش، علاوه بر ممیزی ساختاری، قفل آمادگی `ai/model_qa/check_training_readiness.py` اجرا می‌شود. حداقل پیش‌فرض آن ۱۰ تصویر مثبت آموزش، ۴ تصویر مثبت اعتبارسنجی، ۳۰ کادر آموزش، ۸ کادر اعتبارسنجی و ۱۶ تصویر در مجموع است. این حداقل‌ها فقط مانع آموزش روی نمونهٔ بسیار کم می‌شوند و جای بازبینی انسانی کادرها یا ارزیابی دقت را نمی‌گیرند.
+
 **هشدار:** بستهٔ فعلی `radiator_dataset_v5_review.zip` هنوز تأییدشده نیست؛ یافته‌های بازبینی در [DATASET_GUIDE_FA.md](DATASET_GUIDE_FA.md) ثبت شده‌اند. آن را بدون اصلاح کادرها به `ai/dataset.zip` تغییر نام ندهید و منتشر نکنید.
 
 ## ۲. نصب و تنظیم
