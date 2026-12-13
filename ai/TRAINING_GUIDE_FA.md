@@ -34,6 +34,12 @@ python ai/model_qa/visualize_dataset.py ./dataset --output ./dataset_visual_revi
 
 گزارش ممیزی ساختاری است و جای بازبینی چشمی صحت کادرها را نمی‌گیرد. مجموعه اعتبارسنجی باید از نظر صحنه/ویدئو مستقل از train باشد.
 
+## اجرای خودکار در GitHub
+
+workflow با نام `Train Radiator Detector` در GitHub Actions آماده شده است. این workflow از پوشهٔ `dataset/` یا آرشیو `ai/dataset.zip` استفاده می‌کند. آرشیو باید مستقیماً شامل `images/train`، `images/val`، `labels/train` و `labels/val` باشد؛ پوشهٔ اضافیِ والد داخل ZIP قرار ندهید. پس از افزودن دیتاست معتبر به مخزن، ممیزی، آموزش، ارزیابی، export و ذخیرهٔ artifact در همان اجرای workflow انجام می‌شود.
+
+**هشدار:** بستهٔ فعلی `radiator_dataset_v5_review.zip` هنوز تأییدشده نیست؛ یافته‌های بازبینی در [DATASET_GUIDE_FA.md](DATASET_GUIDE_FA.md) ثبت شده‌اند. آن را بدون اصلاح کادرها به `ai/dataset.zip` تغییر نام ندهید و منتشر نکنید.
+
 ## ۲. نصب و تنظیم
 
 Python 3.10 یا جدیدتر و محیط مجازی توصیه می‌شود:
