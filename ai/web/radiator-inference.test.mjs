@@ -278,3 +278,22 @@ test("releases an unusable ONNX session when model metadata is invalid", async (
   assert.equal(released, true);
   assert.equal(detector.session, null);
 });
+
+
+test("rejects invalid detector configuration before creating a session", async () => {
+  const { RadiatorOnnxDetector } = await import(
+    `data:text/javascript;base64,${Buffer.from(moduleSource).toString("base64")}`
+  );
+  const ort = { Tensor: class {}, InferenceSession: { async create() { throw new Error("must not be called"); } } };
+  for (const options of [
+    { modelUrl: "", inputSize: 640, confidenceThreshold: 0.4, pattern: /modelUrl/ },
+    { modelUrl: "mock:model", inputSize: 640, confidenceThreshold: 1.1, pattern: /confidenceThreshold/ },
+    { modelUrl: "mock:model", inputSize: 0, confidenceThreshold: 0.4, pattern: /inputSize/ },
+    { modelUrl: "mock:model", inputSize: 640.5, confidenceThreshold: 0.4, pattern: /inputSize/ },
+  ]) {
+    assert.throws(
+      () => new RadiatorOnnxDetector({ ort, modelUrl: options.modelUrl, inputSize: options.inputSize, confidenceThreshold: options.confidenceThreshold }),
+      options.pattern,
+    );
+  }
+});
