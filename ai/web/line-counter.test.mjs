@@ -525,3 +525,19 @@ test("rejects counting lines whose derived geometry overflows", () => {
     line: { x1: 0, y1: -1e308, x2: 0, y2: 1e308 },
   }), /finite, non-zero length/);
 });
+
+
+test("does not lose a crossing when an object's center touches the counting line", () => {
+  const counter = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 200, y2: 100 },
+    maxDistance: 50,
+    velocitySmoothing: 0,
+    direction: "negative-to-positive",
+  });
+  assert.equal(counter.update([boxAt(60, 70)]).total, 0);
+  assert.equal(counter.update([boxAt(60, 100)]).total, 0);
+  assert.equal(counter.update([boxAt(60, 130)]).total, 1);
+  assert.equal(counter.update([boxAt(60, 145)]).total, 1);
+  assert.equal(counter.update([boxAt(60, 130)]).total, 1);
+  assert.equal(counter.update([boxAt(60, 110)]).total, 1);
+});
