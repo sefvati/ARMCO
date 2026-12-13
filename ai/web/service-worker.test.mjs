@@ -52,7 +52,7 @@ test("navigation uses network and updates cached app shell", async () => {
   const worker = createWorker(async () => new Response("fresh app shell"));
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/app/" });
   assert.equal(await response.text(), "fresh app shell");
-  const cache = await worker.caches.open("radiator-counter-v11");
+  const cache = await worker.caches.open("radiator-counter-v12");
   assert.equal(await (await cache.match("https://example.test/app/")).text(), "fresh app shell");
 });
 
