@@ -467,3 +467,20 @@ test("recovers and counts each radiator after a merged view outlasts the active-
   assert.equal(recovered.total, 2);
   assert.equal(recovered.events.length, 2);
 });
+
+
+test("counts a crossing when a detected center lands exactly on the line for one frame", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 200, y2: 100 },
+    maxDistance: 60,
+    velocitySmoothing: 0,
+    direction: "negative-to-positive",
+  });
+  const id = c.update([boxAt(50, 70)]).activeTracks[0].id;
+  assert.equal(c.update([boxAt(50, 100)]).total, 0);
+  const crossed = c.update([boxAt(50, 130)]);
+  assert.equal(crossed.total, 1);
+  assert.equal(crossed.events.length, 1);
+  assert.equal(crossed.events[0].trackId, id);
+  assert.equal(c.update([boxAt(50, 150)]).total, 1);
+});
