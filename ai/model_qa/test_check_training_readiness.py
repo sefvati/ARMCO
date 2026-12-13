@@ -32,9 +32,22 @@ class TrainingReadinessTests(unittest.TestCase):
         errors = check_readiness(report(ready=False))
         self.assertIn("Dataset integrity audit did not pass.", errors)
 
-    def test_rejects_negative_thresholds(self):
-        with self.assertRaises(ValueError):
-            check_readiness(report(), min_val_positive=-1)
+    def test_rejects_negative_or_non_integer_thresholds(self):
+        for value in (-1, 1.5, True):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    check_readiness(report(), min_val_positive=value)
+
+    def test_rejects_malformed_report_shapes_without_crashing(self):
+        errors = check_readiness({"ready_for_training": True, "splits": None, "totals": []})
+        self.assertTrue(any("split list" in item for item in errors))
+        self.assertTrue(any("totals object" in item for item in errors))
+
+    def test_rejects_non_object_report(self):
+        self.assertEqual(
+            check_readiness([]),
+            ["Dataset audit report must be a JSON object."],
+        )
 
 
 if __name__ == "__main__":
