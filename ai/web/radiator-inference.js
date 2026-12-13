@@ -98,6 +98,15 @@ export class RadiatorOnnxDetector {
     if (!ort?.InferenceSession || !ort?.Tensor) {
       throw new TypeError("Pass ONNX Runtime Web as the ort dependency.");
     }
+    if (typeof modelUrl !== "string" || !modelUrl.trim()) {
+      throw new TypeError("modelUrl must be a non-empty string.");
+    }
+    if (!Number.isFinite(confidenceThreshold) || confidenceThreshold < 0 || confidenceThreshold > 1) {
+      throw new TypeError("confidenceThreshold must be between 0 and 1.");
+    }
+    if (!Number.isInteger(inputSize) || inputSize < 32) {
+      throw new TypeError("inputSize must be an integer of at least 32 pixels.");
+    }
     this.ort = ort;
     this.modelUrl = modelUrl;
     this.confidenceThreshold = confidenceThreshold;
