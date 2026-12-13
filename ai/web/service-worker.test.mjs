@@ -5,16 +5,16 @@ import vm from "node:vm";
 
 const source = await readFile(new URL("../../sw.js", import.meta.url), "utf8");
 
-function createWorker(network = async () => new Response("network")) {
+function createWorker(network = async () => new Response("network")) {\n  const keyOf = key => { const value = typeof key === "string" ? key : key.url; return new URL(value, "https://example.test/").href; };
   const handlers = {}, stores = new Map();
   const caches = {
     async open(name) {
       if (!stores.has(name)) stores.set(name, new Map());
       const store = stores.get(name);
       return {
-        async addAll(paths) { for (const path of paths) store.set(path, new Response(path)); },
-        async match(key) { return store.get(typeof key === "string" ? key : key.url); },
-        async put(key, value) { store.set(typeof key === "string" ? key : key.url, value); },
+        async addAll(paths) { for (const path of paths) store.set(keyOf(path), new Response(path)); },
+        async match(key) { return store.get(keyOf(key)); },
+        async put(key, value) { store.set(keyOf(key), value); },
       };
     },
     async keys() { return [...stores.keys()]; },
@@ -59,7 +59,7 @@ test("navigation falls back to precached index when offline", async () => {
   const worker = createWorker(async () => { throw new Error("offline"); });
   await install(worker);
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/" });
-  assert.equal(await response.text(), "./");
+  assert.equal(await response.text(), "./index.html");
 });
 
 test("same-origin static assets are served cache-first", async () => {
