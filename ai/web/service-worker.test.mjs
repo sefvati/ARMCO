@@ -59,7 +59,7 @@ test("navigation falls back to precached index when offline", async () => {
 test("same-origin static assets are served cache-first", async () => {
   let networkCalls = 0;
   const worker = createWorker(async () => { networkCalls++; return new Response("network"); });
-  await worker.handlers.install({ waitUntil(promise) { return promise; } });
+  await install(worker);
   const response = await request(worker, { method: "GET", mode: "cors", url: "https://example.test/app.js" });
   assert.equal(await response.text(), "./app.js");
   assert.equal(networkCalls, 0);
