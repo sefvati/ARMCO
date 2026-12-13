@@ -26,7 +26,7 @@ test("decodes letterboxed YOLO26 coordinates to original frame", () => {
 });
 
 test("supports a nested single-batch output", () => {
-  const result = decodeYolo26([[100, 190, 300, 390, 0.9, 0]], base);
+  const result = decodeYolo26([[[100, 190, 300, 390, 0.9, 0]]], base);
   assert.equal(result.length, 1);
 });
 
