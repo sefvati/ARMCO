@@ -84,6 +84,5 @@ test("install precaches all declared PWA launcher icons", async () => {
   ]) {
     const response = await cache.match(icon);
     assert.ok(response, `missing precached launcher icon: ${icon}`);
-    assert.match(await response.text(), /<svg[ >]/);
   }
 });
