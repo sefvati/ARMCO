@@ -190,6 +190,9 @@ export class RadiatorLineCounter {
   }
 
   update(detections = []) {
+    if (!Array.isArray(detections)) {
+      throw new TypeError("detections must be an array.");
+    }
     this.frameIndex += 1;
     const valid = detections
       .filter(d => d && Number.isFinite(d.x) && Number.isFinite(d.y)
