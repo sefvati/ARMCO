@@ -77,6 +77,10 @@ jobs:
         run: |
           python ai/model_qa/audit_dataset.py ./dataset --classes 1 --output ai/dataset_audit_pretrain.json
 
+      - name: Check minimum dataset readiness
+        run: |
+          python ai/model_qa/check_training_readiness.py ai/dataset_audit_pretrain.json
+
       - name: Train radiator detector
         env:
           TRAIN_EPOCHS: ${{ github.event.inputs.epochs || '100' }}
