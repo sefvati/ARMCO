@@ -20,8 +20,14 @@ function intersectionOverUnion(a, b) {
   const right = Math.min(a.x + a.width, b.x + b.width);
   const bottom = Math.min(a.y + a.height, b.y + b.height);
   const intersection = Math.max(0, right - left) * Math.max(0, bottom - top);
-  const union = a.width * a.height + b.width * b.height - intersection;
-  return union > 0 ? intersection / union : 0;
+  const areaA = a.width * a.height;
+  const areaB = b.width * b.height;
+  const scale = Math.max(areaA, areaB);
+  if (!Number.isFinite(intersection) || !Number.isFinite(scale) || scale <= 0) return 0;
+  // Normalize before adding areas so large, but finite, boxes cannot overflow
+  // the union calculation and poison the global assignment cost matrix.
+  const unionScaled = areaA / scale + areaB / scale - intersection / scale;
+  return unionScaled > 0 ? (intersection / scale) / unionScaled : 0;
 }
 
 
@@ -199,6 +205,7 @@ export class RadiatorLineCounter {
         && Number.isFinite(d.width) && Number.isFinite(d.height)
         && d.width > 0 && d.height > 0
         && Number.isFinite(d.x + d.width) && Number.isFinite(d.y + d.height)
+        && Number.isFinite(d.width * d.height)
         && Number.isFinite(d.score) && d.score >= this.minConfidence && d.score <= 1)
       .map(d => ({ detection: d, center: centerOf(d) }))
       // Collapse only near-identical boxes (IoU > 0.98). This protects against
