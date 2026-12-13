@@ -7,5 +7,14 @@
   "background_color": "#08131d",
   "theme_color": "#123e4a",
   "lang": "fa",
-  "dir": "rtl"
+  "dir": "rtl",
+  "description": "شمارش زنده رادیاتورها با دوربین و بینایی ماشین؛ نسخه آزمایشی.",
+  "icons": [
+    {
+      "src": "./icons/radiator.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
