@@ -26,6 +26,12 @@ export function decodeYolo26(output, options = {}) {
   if (!output || typeof output.length !== "number") {
     throw new TypeError("Model output must be a flat or nested numeric tensor.");
   }
+  if (!Number.isFinite(confidenceThreshold) || confidenceThreshold < 0 || confidenceThreshold > 1) {
+    throw new TypeError("confidenceThreshold must be between 0 and 1.");
+  }
+  if (!Number.isInteger(classId) || classId < 0) {
+    throw new TypeError("classId must be a non-negative integer.");
+  }
   for (const [name, value] of Object.entries({
     inputWidth, inputHeight, originalWidth, originalHeight, scale,
   })) {
@@ -53,7 +59,9 @@ export function decodeYolo26(output, options = {}) {
     if (!row || row.length < 6) continue;
     const [x1, y1, x2, y2, score, rawClass] = row;
     if (![x1, y1, x2, y2, score, rawClass].every(Number.isFinite)) continue;
-    if (Math.round(rawClass) !== classId || score < confidenceThreshold) continue;
+    // Reject malformed confidence/class values instead of silently rounding them.
+    if (score < 0 || score > 1 || !Number.isInteger(rawClass)) continue;
+    if (rawClass !== classId || score < confidenceThreshold) continue;
 
     // Undo letterbox: model coordinates -> original image coordinates.
     const left = Math.max(0, Math.min(originalWidth, (x1 - padX) / scale));
