@@ -34,7 +34,13 @@ function createWorker(network = async () => new Response("network")) {
   return { handlers, caches };
 }
 
-async function install(worker) {\n  let pending;\n  worker.handlers.install({ waitUntil(value) { pending = value; } });\n  await pending;\n}\n\nasync function request(worker, req) {
+async function install(worker) {
+  let pending;
+  worker.handlers.install({ waitUntil(value) { pending = value; } });
+  await pending;
+}
+
+async function request(worker, req) {
   let pending;
   worker.handlers.fetch({ request: req, respondWith(value) { pending = value; } });
   assert.ok(pending);
