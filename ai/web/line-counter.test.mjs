@@ -484,3 +484,13 @@ test("counts a crossing when a detected center lands exactly on the line for one
   assert.equal(crossed.events[0].trackId, id);
   assert.equal(c.update([boxAt(50, 150)]).total, 1);
 });
+
+
+test("rejects invalid confidence and frame-limit configuration", () => {
+  const line = { x1: 0, y1: 100, x2: 200, y2: 100 };
+  assert.throws(() => new RadiatorLineCounter({ line, minConfidence: -0.1 }), /minConfidence/);
+  assert.throws(() => new RadiatorLineCounter({ line, minConfidence: 1.1 }), /minConfidence/);
+  assert.throws(() => new RadiatorLineCounter({ line, minConfidence: NaN }), /minConfidence/);
+  assert.throws(() => new RadiatorLineCounter({ line, maxMissedFrames: 1.5 }), /maxMissedFrames/);
+  assert.throws(() => new RadiatorLineCounter({ line, maxDistance: Infinity }), /maxDistance/);
+});
