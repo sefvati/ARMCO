@@ -1,4 +1,4 @@
-const C="radiator-counter-v10";
+const C="radiator-counter-v11";
 const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 
@@ -41,7 +41,21 @@ self.addEventListener("fetch",event=>{
 
   if(url.origin===self.location.origin){
     event.respondWith((async()=>{
-      const cached=await caches.match(request);
+      const cache=await caches.open(C);
+      // Refresh navigations from the network so installed PWAs receive
+      // the latest app shell after a GitHub Pages deployment.
+      if(request.mode==="navigate"){
+        try{
+          const response=await fetch(request);
+          if(response.ok)await cache.put(request,response.clone());
+          return response;
+        }catch(_){
+          return (await cache.match(request))
+            || (await cache.match("./index.html"))
+            || (await cache.match("./"));
+        }
+      }
+      const cached=await cache.match(request);
       if(cached)return cached;
       return fetch(request);
     })());
