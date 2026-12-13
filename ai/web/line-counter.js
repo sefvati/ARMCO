@@ -147,8 +147,12 @@ export class RadiatorLineCounter {
     if (line.x1 === line.x2 && line.y1 === line.y2) {
       throw new TypeError("Counting line must have non-zero length.");
     }
-    if (!(maxDistance > 0) || !(maxMissedFrames >= 0)) {
-      throw new TypeError("maxDistance must be positive and maxMissedFrames non-negative.");
+    if (!(maxDistance > 0) || !Number.isFinite(maxDistance)
+      || !Number.isInteger(maxMissedFrames) || maxMissedFrames < 0) {
+      throw new TypeError("maxDistance must be finite and positive; maxMissedFrames must be a non-negative integer.");
+    }
+    if (!Number.isFinite(minConfidence) || minConfidence < 0 || minConfidence > 1) {
+      throw new TypeError("minConfidence must be a finite value between 0 and 1.");
     }
     if (!["negative-to-positive", "positive-to-negative", "both"].includes(direction)) {
       throw new TypeError("Unsupported crossing direction.");
