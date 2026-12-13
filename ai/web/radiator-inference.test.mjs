@@ -340,3 +340,53 @@ test("rejects non-finite or non-positive camera frame dimensions before canvas w
     else globalThis.document = originalDocument;
   }
 });
+
+
+test("clips boxes to the source frame and discards boxes outside the image", () => {
+  const result = decodeYolo26([
+    [-20, 10, 120, 80, 0.9, 0],
+    [700, 10, 760, 80, 0.9, 0],
+    [10, 10, 20, 20, 0.9, 0],
+  ], { ...base, originalWidth: 100, originalHeight: 100 });
+  assert.equal(result.length, 2);
+  assert.deepEqual(
+    result.map(({ x, y, width, height }) => ({ x, y, width, height })),
+    [
+      { x: 0, y: 10, width: 100, height: 70 },
+      { x: 10, y: 10, width: 10, height: 10 },
+    ],
+  );
+});
+
+test("rejects malformed rows and non-finite confidence values without emitting detections", () => {
+  const result = decodeYolo26([
+    null,
+    [1, 2, 3],
+    [1, 2, 20, 20, NaN, 0],
+    [1, 2, 20, 20, 1.2, 0],
+    [1, 2, 20, 20, 0.9, 0.5],
+    [20, 20, 10, 30, 0.9, 0],
+  ], base);
+  assert.equal(result.length, 0);
+});
+
+test("keeps detections exactly at the configured confidence threshold", () => {
+  const result = decodeYolo26([
+    [10, 10, 30, 30, 0.35, 0],
+    [40, 40, 60, 60, 0.349, 0],
+  ], base);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].score, 0.35);
+});
+
+test("rejects invalid letterbox geometry before decoding", () => {
+  for (const options of [
+    { ...base, scale: 0 },
+    { ...base, scale: Infinity },
+    { ...base, originalWidth: 0 },
+    { ...base, padX: -1 },
+    { ...base, padY: NaN },
+  ]) {
+    assert.throws(() => decodeYolo26([], options), /Invalid/);
+  }
+});
