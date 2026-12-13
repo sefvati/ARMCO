@@ -683,3 +683,23 @@ test("collapses near-identical duplicate detections without creating phantom tra
   assert.equal(next.activeTracks[0].id, first.activeTracks[0].id);
   assert.equal(next.total, 0);
 });
+
+test("counts a real crossing across a one-frame detector dropout exactly once", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 200, y2: 100 },
+    maxDistance: 65,
+    maxMissedFrames: 3,
+    velocitySmoothing: 0,
+    direction: "negative-to-positive",
+  });
+  const first = c.update([boxAt(80, 65)]);
+  const id = first.activeTracks[0].id;
+  c.update([boxAt(80, 85)]);
+  assert.equal(c.update([]).total, 0);
+  const crossed = c.update([boxAt(80, 125)]);
+  assert.equal(crossed.total, 1);
+  assert.equal(crossed.events.length, 1);
+  assert.equal(crossed.events[0].trackId, id);
+  assert.equal(c.update([boxAt(80, 145)]).total, 1);
+  assert.equal(c.update([boxAt(80, 165)]).total, 1);
+});
