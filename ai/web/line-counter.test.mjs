@@ -666,3 +666,20 @@ test("preserves identities when two radiators pass one another on separate conve
   assert.equal(crossed.activeTracks.find(t => t.box.x + 10 === 110).id, idA);
   assert.equal(crossed.activeTracks.find(t => t.box.x + 10 === 90).id, idB);
 });
+
+
+test("collapses near-identical duplicate detections without creating phantom tracks", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 200, x2: 300, y2: 200 },
+    maxDistance: 60,
+  });
+  const weaker = { x: 40, y: 30, width: 30, height: 24, score: 0.82 };
+  const stronger = { x: 40, y: 30, width: 30, height: 24, score: 0.97 };
+  const first = c.update([weaker, stronger]);
+  assert.equal(first.activeTracks.length, 1);
+  assert.equal(first.activeTracks[0].box.score, 0.97);
+  const next = c.update([stronger, { ...stronger, score: 0.91 }]);
+  assert.equal(next.activeTracks.length, 1);
+  assert.equal(next.activeTracks[0].id, first.activeTracks[0].id);
+  assert.equal(next.total, 0);
+});
