@@ -1,0 +1,99 @@
+name: Train Radiator Detector
+
+on:
+  workflow_dispatch:
+    inputs:
+      epochs:
+        description: "Training epochs"
+        required: true
+        default: "100"
+        type: string
+      batch:
+        description: "Training batch size"
+        required: true
+        default: "4"
+        type: string
+  push:
+    branches: [main]
+    paths:
+      - "dataset/**"
+      - "ai/dataset.yaml"
+      - ".github/workflows/train-radiator-model.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radiator-model-training
+  cancel-in-progress: false
+
+jobs:
+  train-validate-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: ai/requirements-train.txt
+
+      - name: Install training and QA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r ai/requirements-train.txt
+          python -m pip install -r ai/model_qa/requirements.txt
+
+      - name: Prepare dataset configuration
+        run: |
+          if [ ! -f ai/dataset.yaml ]; then
+            cp ai/dataset.yaml.example ai/dataset.yaml
+          fi
+          test -d dataset/images/train
+          test -d dataset/images/val
+          test -d dataset/labels/train
+          test -d dataset/labels/val
+
+      - name: Audit dataset before training
+        run: |
+          python ai/model_qa/audit_dataset.py ./dataset --classes 1 --output ai/dataset_audit_pretrain.json
+
+      - name: Train radiator detector
+        env:
+          TRAIN_EPOCHS: ${{ github.event.inputs.epochs || '100' }}
+          TRAIN_BATCH: ${{ github.event.inputs.batch || '4' }}
+        run: |
+          python ai/train_yolo.py \
+            --data ai/dataset.yaml \
+            --model yolo26n.pt \
+            --epochs "$TRAIN_EPOCHS" \
+            --imgsz 640 \
+            --batch "$TRAIN_BATCH" \
+            --workers 2 \
+            --device cpu
+
+      - name: Validate trained detector
+        run: |
+          python ai/validate_yolo.py runs/radiator/train/weights/best.pt \
+            --data ai/dataset.yaml --imgsz 640 --batch 1 --device cpu --split val
+
+      - name: Export and verify browser model
+        run: |
+          python ai/export_onnx.py runs/radiator/train/weights/best.pt \
+            --imgsz 640 --precision fp32
+
+      - name: Upload training results and deployable model
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: radiator-model-training-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            runs/radiator/train/
+            ai/artifacts/radiator_detector.onnx
+            ai/dataset_audit_pretrain.json
