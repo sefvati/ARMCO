@@ -626,3 +626,43 @@ test("reset clears archived identities and restarts IDs without carrying old cou
   assert.equal(fresh.activeTracks[0].id, 1);
   assert.equal(fresh.total, 0);
 });
+
+
+test("counts correctly across a vertical gate in both configured directions", () => {
+  const line = { x1: 100, y1: 0, x2: 100, y2: 240 };
+  const forward = new RadiatorLineCounter({
+    line, maxDistance: 60, velocitySmoothing: 0,
+    direction: "negative-to-positive",
+  });
+  assert.equal(forward.update([boxAt(70, 60)]).total, 0);
+  const counted = forward.update([boxAt(130, 60)]);
+  assert.equal(counted.total, 1);
+  assert.equal(counted.events.length, 1);
+
+  const reverse = new RadiatorLineCounter({
+    line, maxDistance: 60, velocitySmoothing: 0,
+    direction: "positive-to-negative",
+  });
+  assert.equal(reverse.update([boxAt(130, 60)]).total, 0);
+  assert.equal(reverse.update([boxAt(70, 60)]).total, 1);
+});
+
+test("preserves identities when two radiators pass one another on separate conveyor lanes", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 260, x2: 300, y2: 260 },
+    maxDistance: 55,
+    velocitySmoothing: 0,
+    iouWeight: 0,
+    shapeWeight: 0,
+  });
+  const a = (x, y) => ({ x: x - 10, y: y - 10, width: 20, height: 20, score: 0.9 });
+  const first = c.update([a(60, 60), a(140, 100)]);
+  const idA = first.activeTracks.find(t => t.box.y < 80).id;
+  const idB = first.activeTracks.find(t => t.box.y >= 80).id;
+
+  c.update([a(85, 80), a(115, 80)]);
+  const crossed = c.update([a(110, 100), a(90, 60)]);
+  assert.equal(crossed.activeTracks.length, 2);
+  assert.equal(crossed.activeTracks.find(t => t.box.x + 10 === 110).id, idA);
+  assert.equal(crossed.activeTracks.find(t => t.box.x + 10 === 90).id, idB);
+});
