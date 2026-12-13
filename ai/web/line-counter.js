@@ -144,8 +144,12 @@ export class RadiatorLineCounter {
     if (!line || ![line.x1, line.y1, line.x2, line.y2].every(Number.isFinite)) {
       throw new TypeError("A line with finite x1,y1,x2,y2 coordinates is required.");
     }
-    if (line.x1 === line.x2 && line.y1 === line.y2) {
-      throw new TypeError("Counting line must have non-zero length.");
+    const lineDx = line.x2 - line.x1;
+    const lineDy = line.y2 - line.y1;
+    const lineLengthSquared = lineDx * lineDx + lineDy * lineDy;
+    if (!Number.isFinite(lineDx) || !Number.isFinite(lineDy)
+      || !Number.isFinite(lineLengthSquared) || lineLengthSquared <= 0) {
+      throw new TypeError("Counting line must have a finite, non-zero length.");
     }
     if (!(maxDistance > 0) || !Number.isFinite(maxDistance)
       || !Number.isInteger(maxMissedFrames) || maxMissedFrames < 0) {
