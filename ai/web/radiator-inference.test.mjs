@@ -104,7 +104,7 @@ test("reuses the preprocessing buffer across consecutive inference frames", asyn
     InferenceSession: { async create() { return session; } },
   };
   try {
-    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 8 });
+    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 32 });
     await detector.load();
     const source = { videoWidth: 8, videoHeight: 8 };
     assert.equal((await detector.detect(source)).length, 1);
@@ -157,7 +157,7 @@ test("rejects ONNX outputs whose final dimension is not six", async () => {
     InferenceSession: { async create() { return session; } },
   };
   try {
-    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 8 });
+    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 32 });
     await detector.load();
     await assert.rejects(
       detector.detect({ videoWidth: 8, videoHeight: 8 }),
@@ -204,7 +204,7 @@ test("rejects ONNX output tensors whose declared dimensions do not match their d
     InferenceSession: { async create() { return session; } },
   };
   try {
-    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 8 });
+    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 32 });
     await detector.load();
     await assert.rejects(
       detector.detect({ videoWidth: 8, videoHeight: 8 }),
