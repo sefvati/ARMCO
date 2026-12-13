@@ -592,3 +592,37 @@ test("preserves IDs and counts a dense row of twelve radiators with shuffled det
   }
   assert.equal(c.update(centers.map(x => boxAt(x, 140))).total, 12);
 });
+
+
+test("does not count a crossing of the infinite line outside the finite gate segment", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 200, y2: 100 },
+    maxDistance: 80,
+    velocitySmoothing: 0,
+    direction: "negative-to-positive",
+  });
+  c.update([boxAt(250, 70)]);
+  assert.equal(c.update([boxAt(250, 130)]).total, 0);
+  assert.equal(c.update([boxAt(150, 70)]).total, 0);
+  assert.equal(c.update([boxAt(150, 130)]).total, 1);
+});
+
+test("reset clears archived identities and restarts IDs without carrying old counts", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 200, y2: 100 },
+    maxDistance: 60,
+    maxMissedFrames: 0,
+    velocitySmoothing: 0,
+  });
+  c.update([boxAt(50, 70)]);
+  assert.equal(c.update([boxAt(50, 130)]).total, 1);
+  c.update([]);
+  assert.ok(c.lostTracks.length > 0);
+  c.reset();
+  assert.equal(c.total, 0);
+  assert.equal(c.frameIndex, 0);
+  assert.equal(c.lostTracks.length, 0);
+  const fresh = c.update([boxAt(50, 70)]);
+  assert.equal(fresh.activeTracks[0].id, 1);
+  assert.equal(fresh.total, 0);
+});
