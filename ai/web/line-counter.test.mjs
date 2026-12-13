@@ -551,3 +551,20 @@ test("rejects a non-array detection batch without advancing tracker state", () =
   assert.equal(c.update([boxAt(50, 70)]).activeTracks[0].id, 1);
   assert.equal(c.frameIndex, 1);
 });
+
+
+test("does not count a touch-and-reverse motion, but counts a later real crossing", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 200, y2: 100 },
+    maxDistance: 60,
+    velocitySmoothing: 0,
+    direction: "negative-to-positive",
+  });
+  c.update([boxAt(50, 70)]);
+  assert.equal(c.update([boxAt(50, 100)]).total, 0);
+  assert.equal(c.update([boxAt(50, 80)]).total, 0);
+  assert.equal(c.update([boxAt(50, 100)]).total, 0);
+  const crossed = c.update([boxAt(50, 130)]);
+  assert.equal(crossed.total, 1);
+  assert.equal(crossed.events.length, 1);
+});
