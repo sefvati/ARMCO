@@ -60,7 +60,7 @@ test("navigation falls back to precached index when offline", async () => {
   const worker = createWorker(async () => { throw new Error("offline"); });
   await install(worker);
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/" });
-  assert.equal(await response.text(), "./index.html");
+  assert.equal(await response.text(), "./");
 });
 
 test("same-origin static assets are served cache-first", async () => {
