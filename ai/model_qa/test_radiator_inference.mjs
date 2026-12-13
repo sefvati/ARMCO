@@ -28,6 +28,10 @@ test("decodes letterboxed YOLO26 coordinates to original frame", () => {
 test("supports a nested single-batch output", () => {
   const result = decodeYolo26([[[100, 190, 300, 390, 0.9, 0]]], base);
   assert.equal(result.length, 1);
+  assert.deepEqual(
+    { x: result[0].x, y: result[0].y, width: result[0].width, height: result[0].height },
+    { x: 200, y: 100, width: 400, height: 400 },
+  );
 });
 
 test("filters low-confidence, wrong-class, fractional-class and invalid-score rows", () => {
@@ -55,6 +59,8 @@ test("clips boxes to the source image and drops empty boxes", () => {
 test("rejects invalid confidence thresholds and class identifiers", () => {
   assert.throws(() => decodeYolo26([], { ...base, confidenceThreshold: 1.5 }), /confidenceThreshold/);
   assert.throws(() => decodeYolo26([], { ...base, classId: 0.5 }), /classId/);
+  assert.throws(() => decodeYolo26([], { ...base, padX: Number.NaN }), /padX/);
+  assert.throws(() => decodeYolo26([], { ...base, padY: -1 }), /padY/);
 });
 
 test("rejects incomplete flat tensors", () => {
