@@ -52,10 +52,21 @@ jobs:
           if [ ! -f ai/dataset.yaml ]; then
             cp ai/dataset.yaml.example ai/dataset.yaml
           fi
-          test -d dataset/images/train
-          test -d dataset/images/val
-          test -d dataset/labels/train
-          test -d dataset/labels/val
+          for folder in dataset/images/train dataset/images/val dataset/labels/train dataset/labels/val; do
+            if [ ! -d "$folder" ]; then
+              echo "::error::پوشهٔ لازم وجود ندارد: $folder"
+              echo "ابتدا تصاویر و فایل‌های برچسب YOLO را در ساختار دیتاست قرار دهید."
+              exit 1
+            fi
+          done
+          if ! find dataset/images/train -type f | grep -q .; then
+            echo "::error::هیچ تصویر آموزشی در dataset/images/train پیدا نشد."
+            exit 1
+          fi
+          if ! find dataset/images/val -type f | grep -q .; then
+            echo "::error::هیچ تصویر اعتبارسنجی در dataset/images/val پیدا نشد."
+            exit 1
+          fi
 
       - name: Audit dataset before training
         run: |
