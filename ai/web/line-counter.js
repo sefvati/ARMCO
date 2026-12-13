@@ -200,7 +200,13 @@ export class RadiatorLineCounter {
         && d.width > 0 && d.height > 0
         && Number.isFinite(d.x + d.width) && Number.isFinite(d.y + d.height)
         && Number.isFinite(d.score) && d.score >= this.minConfidence && d.score <= 1)
-      .map(d => ({ detection: d, center: centerOf(d) }));
+      .map(d => ({ detection: d, center: centerOf(d) }))
+      // Collapse only near-identical boxes (IoU > 0.98). This protects against
+      // duplicate model outputs without suppressing genuinely overlapping parts.
+      .filter((item, index, all) => all.findIndex(other =>
+        intersectionOverUnion(item.detection, other.detection) > 0.98
+        && other.detection.score >= item.detection.score
+      ) === index);
 
     // Solve the whole frame assignment together. Dummy columns let a track
     // remain unmatched instead of stealing a detection from a better global match.
