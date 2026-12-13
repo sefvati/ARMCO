@@ -34,7 +34,7 @@ function createWorker(network = async () => new Response("network")) {
   return { handlers, caches };
 }
 
-async function request(worker, req) {
+async function install(worker) {\n  let pending;\n  worker.handlers.install({ waitUntil(value) { pending = value; } });\n  await pending;\n}\n\nasync function request(worker, req) {
   let pending;
   worker.handlers.fetch({ request: req, respondWith(value) { pending = value; } });
   assert.ok(pending);
@@ -51,7 +51,7 @@ test("navigation uses network and updates cached app shell", async () => {
 
 test("navigation falls back to precached index when offline", async () => {
   const worker = createWorker(async () => { throw new Error("offline"); });
-  await worker.handlers.install({ waitUntil(promise) { return promise; } });
+  await install(worker);
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/" });
   assert.equal(await response.text(), "./");
 });
