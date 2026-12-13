@@ -254,3 +254,27 @@ test("falls back to WASM when WebGPU session initialization fails", async () => 
     });
   }
 });
+
+
+test("releases an unusable ONNX session when model metadata is invalid", async () => {
+  const { RadiatorOnnxDetector } = await import(
+    `data:text/javascript;base64,${Buffer.from(moduleSource).toString("base64")}`
+  );
+  let released = false;
+  const ort = {
+    Tensor: class {},
+    InferenceSession: {
+      async create() {
+        return {
+          inputNames: [],
+          outputNames: ["output"],
+          async release() { released = true; },
+        };
+      },
+    },
+  };
+  const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model" });
+  await assert.rejects(detector.load(), /ONNX model has no input/);
+  assert.equal(released, true);
+  assert.equal(detector.session, null);
+});
