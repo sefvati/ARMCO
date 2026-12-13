@@ -568,3 +568,27 @@ test("does not count a touch-and-reverse motion, but counts a later real crossin
   assert.equal(crossed.total, 1);
   assert.equal(crossed.events.length, 1);
 });
+
+
+test("preserves IDs and counts a dense row of twelve radiators with shuffled detections", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 500, y2: 100 },
+    maxDistance: 42,
+    velocitySmoothing: 0,
+    direction: "negative-to-positive",
+  });
+  const centers = Array.from({ length: 12 }, (_, i) => 30 + i * 36);
+  const first = c.update(centers.map(x => boxAt(x, 30)));
+  const ids = new Map(first.activeTracks.map(t => [t.box.x + t.box.width / 2, t.id]));
+  c.update([...centers].reverse().map(x => boxAt(x, 60)));
+  c.update([...centers].reverse().map(x => boxAt(x, 90)));
+  const crossed = c.update([...centers].reverse().map(x => boxAt(x, 115)));
+  assert.equal(crossed.activeTracks.length, 12);
+  assert.equal(crossed.total, 12);
+  assert.equal(crossed.events.length, 12);
+  for (const track of crossed.activeTracks) {
+    const x = track.box.x + track.box.width / 2;
+    assert.equal(track.id, ids.get(x));
+  }
+  assert.equal(c.update(centers.map(x => boxAt(x, 140))).total, 12);
+});
