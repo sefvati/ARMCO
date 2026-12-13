@@ -18,6 +18,7 @@ on:
     paths:
       - "dataset/**"
       - "ai/dataset.yaml"
+      - "ai/dataset.zip"
 
 permissions:
   contents: read
