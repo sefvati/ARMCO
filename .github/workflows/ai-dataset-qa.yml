@@ -45,6 +45,8 @@ jobs:
           node --check app.js
           node --input-type=module --check < ai/web/radiator-inference.js
           node --input-type=module --check < ai/web/line-counter.js
+      - name: Test browser inference decoder
+        run: node --test ai/model_qa/test_radiator_inference.mjs
       - name: Test dataset audit
         run: python -m unittest ai.model_qa.test_audit_dataset -v
       - name: Test minimum dataset readiness
