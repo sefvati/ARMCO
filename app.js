@@ -80,3 +80,35 @@ stop=async function(which){if(which==="count"){await stopAi();const canvas=$("ai
 const originalStartCamera=start;
 start=async function(which){await originalStartCamera(which);if(which==="count"&&countStream&&aiDetector){const video=$("video");if(video.readyState>=2)await startAiLoop();else video.addEventListener("loadeddata",()=>startAiLoop(),{once:true});}};
 loadDefaultModel();
+
+
+// Offer the native install prompt on supported Android browsers.
+let deferredInstallPrompt = null;
+const installButton = $("installApp");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  if (installButton) installButton.hidden = false;
+});
+installButton?.addEventListener("click", async () => {
+  if (!deferredInstallPrompt) return;
+  installButton.disabled = true;
+  try {
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    installButton.hidden = true;
+  } catch (error) {
+    console.warn("PWA install prompt failed:", error);
+  } finally {
+    installButton.disabled = false;
+  }
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  if (installButton) installButton.hidden = true;
+  setAiStatus("برنامه با موفقیت روی دستگاه نصب شد. برای استفاده، آن را از صفحه اصلی باز کنید.");
+});
+if (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone) {
+  if (installButton) installButton.hidden = true;
+}
