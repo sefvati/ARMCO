@@ -157,8 +157,10 @@ export class RadiatorLineCounter {
     if (!["negative-to-positive", "positive-to-negative", "both"].includes(direction)) {
       throw new TypeError("Unsupported crossing direction.");
     }
-    if (!(velocitySmoothing >= 0 && velocitySmoothing < 1) || !(iouWeight >= 0) || !(shapeWeight >= 0)) {
-      throw new TypeError("velocitySmoothing must be in [0,1) and iouWeight non-negative.");
+    if (!Number.isFinite(velocitySmoothing) || velocitySmoothing < 0 || velocitySmoothing >= 1
+      || !Number.isFinite(iouWeight) || iouWeight < 0
+      || !Number.isFinite(shapeWeight) || shapeWeight < 0) {
+      throw new TypeError("velocitySmoothing must be finite in [0,1); iouWeight and shapeWeight must be finite and non-negative.");
     }
     this.line = { ...line };
     this.maxDistance = maxDistance;
@@ -168,7 +170,11 @@ export class RadiatorLineCounter {
     this.velocitySmoothing = velocitySmoothing;
     this.iouWeight = iouWeight;
     this.shapeWeight = shapeWeight;
-    if (!Number.isInteger(reidWindowFrames) || reidWindowFrames < 1 || !(reidMaxDistance > 0) || !Number.isInteger(maxLostTracks) || maxLostTracks < 1) throw new TypeError('Re-identification limits must be positive.');
+    if (!Number.isInteger(reidWindowFrames) || reidWindowFrames < 1
+      || !Number.isFinite(reidMaxDistance) || reidMaxDistance <= 0
+      || !Number.isInteger(maxLostTracks) || maxLostTracks < 1) {
+      throw new TypeError("reidWindowFrames and maxLostTracks must be positive integers; reidMaxDistance must be finite and positive.");
+    }
     this.reidWindowFrames = reidWindowFrames;
     this.reidMaxDistance = reidMaxDistance;
     this.maxLostTracks = maxLostTracks;
@@ -185,7 +191,8 @@ export class RadiatorLineCounter {
       .filter(d => d && Number.isFinite(d.x) && Number.isFinite(d.y)
         && Number.isFinite(d.width) && Number.isFinite(d.height)
         && d.width > 0 && d.height > 0
-        && Number.isFinite(d.score) && d.score >= this.minConfidence)
+        && Number.isFinite(d.x + d.width) && Number.isFinite(d.y + d.height)
+        && Number.isFinite(d.score) && d.score >= this.minConfidence && d.score <= 1)
       .map(d => ({ detection: d, center: centerOf(d) }));
 
     // Solve the whole frame assignment together. Dummy columns let a track
