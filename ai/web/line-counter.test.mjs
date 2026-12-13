@@ -634,8 +634,8 @@ test("counts correctly across a vertical gate in both configured directions", ()
     line, maxDistance: 60, velocitySmoothing: 0,
     direction: "negative-to-positive",
   });
-  assert.equal(forward.update([boxAt(70, 60)]).total, 0);
-  const counted = forward.update([boxAt(130, 60)]);
+  assert.equal(forward.update([boxAt(130, 60)]).total, 0);
+  const counted = forward.update([boxAt(70, 60)]);
   assert.equal(counted.total, 1);
   assert.equal(counted.events.length, 1);
 
@@ -643,8 +643,8 @@ test("counts correctly across a vertical gate in both configured directions", ()
     line, maxDistance: 60, velocitySmoothing: 0,
     direction: "positive-to-negative",
   });
-  assert.equal(reverse.update([boxAt(130, 60)]).total, 0);
-  assert.equal(reverse.update([boxAt(70, 60)]).total, 1);
+  assert.equal(reverse.update([boxAt(70, 60)]).total, 0);
+  assert.equal(reverse.update([boxAt(130, 60)]).total, 1);
 });
 
 test("preserves identities when two radiators pass one another on separate conveyor lanes", () => {
