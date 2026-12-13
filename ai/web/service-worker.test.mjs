@@ -52,7 +52,7 @@ test("navigation uses network and updates cached app shell", async () => {
   const worker = createWorker(async () => new Response("fresh app shell"));
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/app/" });
   assert.equal(await response.text(), "fresh app shell");
-  const cache = await worker.caches.open("radiator-counter-v13");
+  const cache = await worker.caches.open("radiator-counter-v14");
   assert.equal(await (await cache.match("https://example.test/app/")).text(), "fresh app shell");
 });
 
@@ -75,7 +75,7 @@ test("same-origin static assets are served cache-first", async () => {
 test("install precaches all declared PWA launcher icons", async () => {
   const worker = createWorker();
   await install(worker);
-  const cache = await worker.caches.open("radiator-counter-v13");
+  const cache = await worker.caches.open("radiator-counter-v14");
   for (const icon of [
     "./icons/radiator.svg",
     "./icons/radiator-192.svg",
@@ -85,4 +85,19 @@ test("install precaches all declared PWA launcher icons", async () => {
     const response = await cache.match(icon);
     assert.ok(response, `missing precached launcher icon: ${icon}`);
   }
+});
+
+
+test("trained ONNX model is cached after download and available offline", async () => {
+  let online = true;
+  const worker = createWorker(async () => {
+    if (!online) throw new Error("offline");
+    return new Response("trained-model-bytes");
+  });
+  const url = "https://example.test/ai/artifacts/radiator_detector.onnx";
+  const first = await request(worker, { method: "GET", mode: "cors", url });
+  assert.equal(await first.text(), "trained-model-bytes");
+  online = false;
+  const second = await request(worker, { method: "GET", mode: "cors", url });
+  assert.equal(await second.text(), "trained-model-bytes");
 });
