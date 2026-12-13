@@ -515,3 +515,13 @@ test("ignores detections with invalid confidence or overflowing bounds", () => {
   assert.equal(result.activeTracks.length, 1);
   assert.equal(result.activeTracks[0].box.x, 10);
 });
+
+
+test("rejects counting lines whose derived geometry overflows", () => {
+  assert.throws(() => new RadiatorLineCounter({
+    line: { x1: -1e308, y1: 0, x2: 1e308, y2: 100 },
+  }), /finite, non-zero length/);
+  assert.throws(() => new RadiatorLineCounter({
+    line: { x1: 0, y1: -1e308, x2: 0, y2: 1e308 },
+  }), /finite, non-zero length/);
+});
