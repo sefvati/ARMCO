@@ -71,3 +71,19 @@ test("same-origin static assets are served cache-first", async () => {
   assert.equal(await response.text(), "./app.js");
   assert.equal(networkCalls, 0);
 });
+
+test("install precaches all declared PWA launcher icons", async () => {
+  const worker = createWorker();
+  await install(worker);
+  const cache = await worker.caches.open("radiator-counter-v12");
+  for (const icon of [
+    "./icons/radiator.svg",
+    "./icons/radiator-192.svg",
+    "./icons/radiator-512.svg",
+    "./icons/radiator-maskable.svg",
+  ]) {
+    const response = await cache.match(icon);
+    assert.ok(response, `missing precached launcher icon: ${icon}`);
+    assert.match(await response.text(), /<svg[ >]/);
+  }
+});
