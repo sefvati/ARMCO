@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "ai/web/**"
+      - "sw.js"
       - ".github/workflows/ai-web-tests.yml"
   pull_request:
     paths:
       - "ai/web/**"
+      - "sw.js"
       - ".github/workflows/ai-web-tests.yml"
 
 jobs:
@@ -25,3 +27,4 @@ jobs:
         run: |
           node --test ai/web/radiator-inference.test.mjs
           node --test ai/web/line-counter.test.mjs
+          node --test ai/web/service-worker.test.mjs
