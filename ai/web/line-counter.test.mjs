@@ -541,3 +541,13 @@ test("does not lose a crossing when an object's center touches the counting line
   assert.equal(counter.update([boxAt(60, 130)]).total, 1);
   assert.equal(counter.update([boxAt(60, 110)]).total, 1);
 });
+
+
+test("rejects a non-array detection batch without advancing tracker state", () => {
+  const c = new RadiatorLineCounter({ line: { x1: 0, y1: 100, x2: 200, y2: 100 } });
+  assert.throws(() => c.update(null), { name: "TypeError", message: "detections must be an array." });
+  assert.equal(c.frameIndex, 0);
+  assert.equal(c.total, 0);
+  assert.equal(c.update([boxAt(50, 70)]).activeTracks[0].id, 1);
+  assert.equal(c.frameIndex, 1);
+});
