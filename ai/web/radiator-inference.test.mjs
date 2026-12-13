@@ -113,7 +113,7 @@ test("reuses the preprocessing buffer across consecutive inference frames", asyn
     assert.equal(tensorInputs.length, 2);
     assert.equal(tensorInputs[1], firstBuffer);
     assert.deepEqual([...tensorInputs[1].slice(0, 3)], [0, 0, 0]);
-    assert.deepEqual([...tensorInputs[1].slice(64, 67)], [1, 1, 1]);
+    assert.deepEqual([...tensorInputs[1].slice(32 * 32 + 64, 32 * 32 + 67)], [1, 1, 1]);
     await detector.dispose();
   } finally {
     if (originalDocument === undefined) delete globalThis.document;
