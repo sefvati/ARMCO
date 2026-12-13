@@ -5,7 +5,8 @@ import vm from "node:vm";
 
 const source = await readFile(new URL("../../sw.js", import.meta.url), "utf8");
 
-function createWorker(network = async () => new Response("network")) {\n  const keyOf = key => { const value = typeof key === "string" ? key : key.url; return new URL(value, "https://example.test/").href; };
+function createWorker(network = async () => new Response("network")) {
+  const keyOf = key => { const value = typeof key === "string" ? key : key.url; return new URL(value, "https://example.test/").href; };
   const handlers = {}, stores = new Map();
   const caches = {
     async open(name) {
