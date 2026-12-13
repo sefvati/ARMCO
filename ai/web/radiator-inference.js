@@ -132,8 +132,12 @@ export class RadiatorOnnxDetector {
     }
     const input = this.session.inputNames?.[0];
     const output = this.session.outputNames?.[0];
-    if (!input) throw new Error("ONNX model has no input.");
-    if (!output) throw new Error("ONNX model has no output.");
+    if (!input || !output) {
+      const reason = !input ? "ONNX model has no input." : "ONNX model has no output.";
+      await this.session.release();
+      this.session = null;
+      throw new Error(reason);
+    }
     this.inputName = input;
     this.outputName = output;
     return this;
@@ -151,6 +155,7 @@ export class RadiatorOnnxDetector {
       this.canvas.width = size;
       this.canvas.height = size;
       this.context = this.canvas.getContext("2d", { willReadFrequently: true });
+      if (!this.context) throw new Error("Could not create a 2D canvas context for camera preprocessing.");
     }
     const canvas = this.canvas;
     const context = this.context;
