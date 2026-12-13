@@ -1,4 +1,4 @@
-const C="radiator-counter-v13";
+const C="radiator-counter-v14";
 const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./icons/radiator-192.svg","./icons/radiator-512.svg","./icons/radiator-maskable.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 
@@ -42,6 +42,19 @@ self.addEventListener("fetch",event=>{
   if(url.origin===self.location.origin){
     event.respondWith((async()=>{
       const cache=await caches.open(C);
+      // The trained detector can be large: cache it after the first
+      // successful download so subsequent launches can run fully offline.
+      if(url.pathname.endsWith("/ai/artifacts/radiator_detector.onnx")){
+        try{
+          const response=await fetch(request);
+          if(response.ok)await cache.put(request,response.clone());
+          return response;
+        }catch(error){
+          const cached=await cache.match(request);
+          if(cached)return cached;
+          throw error;
+        }
+      }
       // Refresh navigations from the network so installed PWAs receive
       // the latest app shell after a GitHub Pages deployment.
       if(request.mode==="navigate"){
