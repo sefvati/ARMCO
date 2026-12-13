@@ -49,21 +49,107 @@ jobs:
 
       - name: Prepare dataset configuration
         run: |
+          if [ -f ai/dataset.zip ] && [ ! -d dataset/images/train ]; then
+            mkdir -p dataset
+            unzip -q ai/dataset.zip -d dataset
+          fi
           if [ ! -f ai/dataset.yaml ]; then
             cp ai/dataset.yaml.example ai/dataset.yaml
           fi
           for folder in dataset/images/train dataset/images/val dataset/labels/train dataset/labels/val; do
             if [ ! -d "$folder" ]; then
               echo "::error::پوشهٔ لازم وجود ندارد: $folder"
-              echo "ابتدا تصاویر و فایل‌های برچسب YOLO را در ساختار دیتاست قرار دهید."
+              echo "یک دیتاست معتبر را در dataset/ قرار دهید یا فایل ai/dataset.zip را اضافه کنید."
               exit 1
             fi
           done
-          if ! find dataset/images/train -type f | grep -q .; then
+          if ! find dataset/images/train -type f | grep -Eiq '\\.(jpg|jpeg|png|bmp|webp)
+
+      - name: Audit dataset before training
+        run: |
+          python ai/model_qa/audit_dataset.py ./dataset --classes 1 --output ai/dataset_audit_pretrain.json
+
+      - name: Train radiator detector
+        env:
+          TRAIN_EPOCHS: ${{ github.event.inputs.epochs || '100' }}
+          TRAIN_BATCH: ${{ github.event.inputs.batch || '4' }}
+        run: |
+          python ai/train_yolo.py \
+            --data ai/dataset.yaml \
+            --model yolo26n.pt \
+            --epochs "$TRAIN_EPOCHS" \
+            --imgsz 640 \
+            --batch "$TRAIN_BATCH" \
+            --workers 2 \
+            --device cpu
+
+      - name: Validate trained detector
+        run: |
+          python ai/validate_yolo.py runs/radiator/train/weights/best.pt \
+            --data ai/dataset.yaml --imgsz 640 --batch 1 --device cpu --split val
+
+      - name: Export and verify browser model
+        run: |
+          python ai/export_onnx.py runs/radiator/train/weights/best.pt \
+            --imgsz 640 --precision fp32
+
+      - name: Upload training results and deployable model
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: radiator-model-training-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            runs/radiator/train/
+            ai/artifacts/radiator_detector.onnx
+            ai/dataset_audit_pretrain.json
+; then
             echo "::error::هیچ تصویر آموزشی در dataset/images/train پیدا نشد."
             exit 1
           fi
-          if ! find dataset/images/val -type f | grep -q .; then
+          if ! find dataset/images/val -type f | grep -Eiq '\\.(jpg|jpeg|png|bmp|webp)
+
+      - name: Audit dataset before training
+        run: |
+          python ai/model_qa/audit_dataset.py ./dataset --classes 1 --output ai/dataset_audit_pretrain.json
+
+      - name: Train radiator detector
+        env:
+          TRAIN_EPOCHS: ${{ github.event.inputs.epochs || '100' }}
+          TRAIN_BATCH: ${{ github.event.inputs.batch || '4' }}
+        run: |
+          python ai/train_yolo.py \
+            --data ai/dataset.yaml \
+            --model yolo26n.pt \
+            --epochs "$TRAIN_EPOCHS" \
+            --imgsz 640 \
+            --batch "$TRAIN_BATCH" \
+            --workers 2 \
+            --device cpu
+
+      - name: Validate trained detector
+        run: |
+          python ai/validate_yolo.py runs/radiator/train/weights/best.pt \
+            --data ai/dataset.yaml --imgsz 640 --batch 1 --device cpu --split val
+
+      - name: Export and verify browser model
+        run: |
+          python ai/export_onnx.py runs/radiator/train/weights/best.pt \
+            --imgsz 640 --precision fp32
+
+      - name: Upload training results and deployable model
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: radiator-model-training-${{ github.run_number }}
+          if-no-files-found: warn
+          retention-days: 30
+          path: |
+            runs/radiator/train/
+            ai/artifacts/radiator_detector.onnx
+            ai/dataset_audit_pretrain.json
+; then
             echo "::error::هیچ تصویر اعتبارسنجی در dataset/images/val پیدا نشد."
             exit 1
           fi
