@@ -47,6 +47,8 @@ jobs:
           node --input-type=module --check < ai/web/line-counter.js
       - name: Test dataset audit
         run: python -m unittest ai.model_qa.test_audit_dataset -v
+      - name: Test minimum dataset readiness
+        run: python -m unittest ai.model_qa.test_check_training_readiness -v
       - name: Test visual dataset review
         run: python -m unittest ai.model_qa.test_visualize_dataset -v
       - name: Test ONNX deployment contract
