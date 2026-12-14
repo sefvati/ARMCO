@@ -162,6 +162,13 @@ if (window.matchMedia?.("(display-mode: standalone)").matches || window.navigato
 // placed into the back-forward cache. This prevents a stale camera session
 // from holding the device after leaving the app.
 window.addEventListener("pagehide", () => {
-  void stop("count");
-  stop("data");
+  // pagehide may suspend the document immediately: stop tracks synchronously
+  // instead of waiting for an in-flight inference promise to settle.
+  for (const stream of [countStream, dataStream]) {
+    if (stream) stream.getTracks().forEach(track => track.stop());
+  }
+  countStream = null;
+  dataStream = null;
+  aiLoopRunning = false;
+  aiRunGeneration += 1;
 });
