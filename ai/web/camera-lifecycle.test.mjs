@@ -35,3 +35,17 @@ test("pagehide uses one lifecycle handler and synchronously releases both camera
   assert.equal((source.match(/addEventListener\("pagehide"/g) || []).length, 1);
   assert.match(source, /window\.addEventListener\("pagehide", \(\) => \{[\s\S]*?void stopAi\(\);[\s\S]*?countCameraRequest\+\+;[\s\S]*?dataCameraRequest\+\+;[\s\S]*?for \(const stream of \[countStream, dataStream\]\)/);
 });
+
+
+test("ended count-camera tracks release only the stream that is still active", () => {
+  assert.match(source, /track\.addEventListener\("ended",\(\)=>\{if\(countStream===stream\)\{stop\("count"\);setAiStatus\(/);
+});
+
+test("ended dataset-camera tracks release the active archive stream", () => {
+  assert.match(source, /track\.addEventListener\("ended",\(\)=>\{if\(dataStream===stream\)\{stop\("data"\);setDatasetStatus\(/);
+});
+
+test("background visibility stops inference and foreground resumes it only once", () => {
+  assert.match(source, /document\.addEventListener\("visibilitychange", async \(\) => \{\s*if \(document\.hidden\) \{\s*if \(aiLoopRunning\) \{\s*await stopAi\(\);/);
+  assert.match(source, /if \(countStream && aiDetector && !aiLoopRunning\) \{\s*setAiStatus\(/);
+});
