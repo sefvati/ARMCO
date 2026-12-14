@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
-let count=0, countStream=null, dataStream=null;
+function loadCurrentCount(){try{const value=Number.parseInt(localStorage.getItem("rc_current_count")||"0",10);return Number.isFinite(value)&&value>=0?value:0;}catch(_){return 0;}}
+let count=loadCurrentCount(), persistedCount=count, countStream=null, dataStream=null;
 function loadRecords(){try{const value=JSON.parse(localStorage.getItem("rc_records")||"[]");return Array.isArray(value)?value:[];}catch(_){return[];}}
 let records=loadRecords();
 let samples=[];
@@ -9,7 +10,15 @@ async function dbAdd(item){const db=await openDB();return new Promise((resolve,r
 async function dbAll(){const db=await openDB();return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>{db.close();reject(r.error);};r.transaction.oncomplete=()=>db.close();});}
 async function dbClear(){const db=await openDB();return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).clear();tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function renderCount(){$("count").textContent=count;$("adjust").value=count;}
+function renderCount(){
+ $("count").textContent=count;
+ $("adjust").value=count;
+ // Persist only when the value changes; inference frames must not trigger
+ // repeated synchronous storage writes on the mobile main thread.
+ if(count!==persistedCount){
+  try{localStorage.setItem("rc_current_count",String(count));persistedCount=count;}catch(_){}
+ }
+}
 function renderRecords(){$("records").innerHTML=records.length?records.slice().reverse().map(r=>`<div class="record"><b>${escapeHtml(r.op)}</b> — ${r.count} عدد<br>${escapeHtml(r.date)} ${r.memo?"— "+escapeHtml(r.memo):""}</div>`).join(""):"هنوز گزارشی ذخیره نشده است.";}
 function stop(which){let s=which==="count"?countStream:dataStream;if(s)s.getTracks().forEach(t=>t.stop());if(which==="count"){countStream=null;$("video").srcObject=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("stopCamera").disabled=true;$("cameraHint").hidden=false;}else{dataStream=null;$("datasetVideo").srcObject=null;$("datasetCamera").disabled=false;$("addSample").disabled=true;$("datasetStop").disabled=true;$("datasetHint").hidden=false;}}
 async function start(which){
