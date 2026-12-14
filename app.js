@@ -110,6 +110,22 @@ const originalStartCamera=start;
 start=async function(which){await originalStartCamera(which);if(which==="count"&&countStream&&aiDetector){const video=$("video");if(video.readyState>=2)await startAiLoop();else video.addEventListener("loadeddata",()=>startAiLoop(),{once:true});}};
 loadDefaultModel();
 
+// Avoid burning battery and heating Android devices while the app is in the
+// background. The visible count is persisted, then tracking resumes on return.
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden) {
+    if (aiLoopRunning) {
+      await stopAi();
+      setAiStatus("برنامه در پس‌زمینه است؛ پردازش دوربین برای صرفه‌جویی در باتری متوقف شد.");
+    }
+    return;
+  }
+  if (countStream && aiDetector && !aiLoopRunning) {
+    setAiStatus("برنامه فعال شد؛ شمارش زنده از سر گرفته می‌شود.");
+    await startAiLoop();
+  }
+});
+
 
 // Offer the native install prompt on supported Android browsers.
 let deferredInstallPrompt = null;
