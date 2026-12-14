@@ -1,4 +1,4 @@
-const C="radiator-counter-v14";
+const C="radiator-counter-v15";
 const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./icons/radiator-192.svg","./icons/radiator-512.svg","./icons/radiator-maskable.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 
@@ -47,7 +47,11 @@ self.addEventListener("fetch",event=>{
       if(url.pathname.endsWith("/ai/artifacts/radiator_detector.onnx")){
         try{
           const response=await fetch(request);
-          if(response.ok)await cache.put(request,response.clone());
+          if(response.ok){
+            // Storage can be full on mobile; never discard a successful model download
+            // just because the browser cannot persist another cache entry.
+            try{await cache.put(request,response.clone());}catch(_){/* Keep the successful network response. */}
+          }
           return response;
         }catch(error){
           const cached=await cache.match(request);
