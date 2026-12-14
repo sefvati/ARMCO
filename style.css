@@ -162,3 +162,61 @@ footer span{display:inline-block;color:#6fcfc5;font-weight:900;letter-spacing:1.
 .tabpage:focus{outline:none}
 .tabpage:focus-visible .workspace-intro{border-color:#55caba;box-shadow:0 0 0 3px #36d4bf20}
 @media(max-width:520px){.workspace-intro{padding:15px 16px}.workspace-intro h2{font-size:15px}}
+
+
+/* Camera-first dashboard refinement: stronger hierarchy without fabricated runtime states. */
+.header-status i{background:var(--amber);box-shadow:0 0 10px #f2b85f77}
+.header-status{border-color:#f2b85f44}
+.panel{position:relative;overflow:hidden}
+.panel:focus-within{border-color:#3a7180}
+#countTab>.panel:first-child{background:linear-gradient(150deg,#142c3a 0%,#0d1d29 68%)}
+.camera-wrap{
+ isolation:isolate;aspect-ratio:16/9;min-height:0;
+ background-color:#07131c;
+ background-image:linear-gradient(#24425224 1px,transparent 1px),linear-gradient(90deg,#24425224 1px,transparent 1px),radial-gradient(ellipse at 50% 45%,#173b4a 0%,#08151e 72%);
+ background-size:32px 32px,32px 32px,auto;
+}
+.camera-wrap:after{
+ content:"CAMERA VIEW";top:12px;left:12px;z-index:4;
+ border-color:#8bb9c344;background:#07141de8;color:#c5e8e7;
+ box-shadow:0 3px 12px #0005;letter-spacing:1.6px
+}
+.camera-wrap video{position:relative;z-index:1;max-height:68vh}
+.camera-wrap #aiOverlay{z-index:2}
+.camera-wrap #cameraHint,.camera-wrap #datasetHint{z-index:3;box-shadow:0 10px 32px #0007}
+.camera-wrap:before{
+ content:"";position:absolute;z-index:2;inset:12px;pointer-events:none;opacity:.38;
+ background:linear-gradient(var(--teal),var(--teal)) left top/22px 2px no-repeat,
+ linear-gradient(var(--teal),var(--teal)) left top/2px 22px no-repeat,
+ linear-gradient(var(--teal),var(--teal)) right top/22px 2px no-repeat,
+ linear-gradient(var(--teal),var(--teal)) right top/2px 22px no-repeat,
+ linear-gradient(var(--teal),var(--teal)) left bottom/22px 2px no-repeat,
+ linear-gradient(var(--teal),var(--teal)) left bottom/2px 22px no-repeat,
+ linear-gradient(var(--teal),var(--teal)) right bottom/22px 2px no-repeat,
+ linear-gradient(var(--teal),var(--teal)) right bottom/2px 22px no-repeat;
+}
+.ai-panel{box-shadow:inset 3px 0 0 #36cbbb22,0 12px 30px #0002}
+.ai-status{min-height:48px}
+.ai-metrics{font-variant-numeric:tabular-nums}
+.count-panel{border-color:#36747a;box-shadow:0 18px 48px #0005,inset 0 1px #8cf5df18}
+.count{font-variant-numeric:tabular-nums;direction:ltr}
+.workspace-intro{min-height:94px}
+.records:empty{min-height:80px}
+button:focus-visible{outline-offset:3px}
+@media(min-width:760px){
+ .camera-wrap{min-height:330px}
+ #countTab>.panel:first-child{grid-row:span 2}
+ .count-panel{top:22px}
+}
+@media(max-width:759px){
+ .camera-wrap{min-height:0;aspect-ratio:4/3}
+ .camera-wrap video{max-height:52vh}
+ .camera-wrap:before{inset:9px}
+}
+@media(max-width:420px){
+ .header-status{font-size:8px;padding:6px 7px}
+ .header-status i{width:6px;height:6px}
+ .camera-wrap{aspect-ratio:1/1;min-height:210px}
+ .camera-wrap #cameraHint,.camera-wrap #datasetHint{padding:12px 13px;font-size:11px}
+ .ai-metrics{font-size:10px;padding:10px}
+}
