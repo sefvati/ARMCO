@@ -169,6 +169,8 @@ window.addEventListener("pagehide", () => {
   }
   countStream = null;
   dataStream = null;
+  $("video").srcObject = null;
+  $("datasetVideo").srcObject = null;
   aiLoopRunning = false;
   aiRunGeneration += 1;
   $("startCamera").disabled = false;
