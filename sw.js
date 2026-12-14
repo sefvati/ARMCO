@@ -1,4 +1,4 @@
-const C="radiator-counter-v25";
+const C="radiator-counter-v26";
 const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./icons/radiator-192.svg","./icons/radiator-512.svg","./icons/radiator-maskable.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 self.addEventListener("install",event=>{event.waitUntil(caches.open(C).then(cache=>cache.addAll(F)).then(()=>self.skipWaiting()));});
