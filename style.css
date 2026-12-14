@@ -220,3 +220,28 @@ button:focus-visible{outline-offset:3px}
  .camera-wrap #cameraHint,.camera-wrap #datasetHint{padding:12px 13px;font-size:11px}
  .ai-metrics{font-size:10px;padding:10px}
 }
+
+
+/* Production log: at-a-glance totals and scannable session records. */
+.records-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:2px 0 22px}
+.record-stat{min-width:0;padding:14px 12px;border:1px solid #2d5663;border-radius:14px;background:linear-gradient(145deg,#153440,#0c202b)}
+.record-stat span{display:block;color:#9eb8c2;font-size:10px;line-height:1.6}
+.record-stat strong{display:block;margin-top:5px;color:#eafffb;font-size:clamp(18px,3vw,25px);font-weight:900;font-variant-numeric:tabular-nums}
+.record-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.record-main>b{color:#e2f2f2;font-size:13px}
+.record-main>strong{flex:0 0 auto;color:var(--teal);font-size:19px;font-variant-numeric:tabular-nums}
+.record-main small{font-size:10px;color:#a8c1c8}
+.record-meta{display:flex;flex-wrap:wrap;gap:5px 12px;margin-top:7px;padding-top:7px;border-top:1px solid #294451;color:#91aab5;font-size:10px}
+.record-meta time{direction:rtl}
+.records-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;padding:24px 16px;border:1px dashed #355666;border-radius:15px;background:#0b1a24;text-align:center}
+.records-empty>span{display:grid;place-items:center;width:42px;height:42px;margin-bottom:10px;border:1px solid #3b6973;border-radius:13px;color:var(--teal);font-size:23px}
+.records-empty b{color:#e0eeee;font-size:13px}
+.records-empty p{max-width:320px;margin:5px 0 0;color:#91aab5;font-size:11px}
+@media(max-width:520px){
+ .records-overview{gap:6px;margin-bottom:17px}
+ .record-stat{padding:11px 8px;border-radius:11px}
+ .record-stat span{font-size:9px}
+ .record-stat strong{font-size:18px}
+ .record-main>b{font-size:11px}
+ .record-main>strong{font-size:17px}
+}

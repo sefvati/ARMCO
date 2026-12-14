@@ -22,7 +22,18 @@ function renderCount(){
   try{localStorage.setItem("rc_current_count",String(count));persistedCount=count;}catch(_){}
  }
 }
-function renderRecords(){$("records").innerHTML=records.length?records.slice().reverse().map(r=>`<div class="record"><b>${escapeHtml(r.op)}</b> — ${r.count} عدد<br>${escapeHtml(r.date)} ${r.memo?"— "+escapeHtml(r.memo):""}</div>`).join(""):"هنوز گزارشی ذخیره نشده است.";}
+function renderRecords(){
+ const valid=records.filter(r=>Number.isFinite(Number(r.count))&&Number(r.count)>=0);
+ const total=valid.reduce((sum,r)=>sum+Number(r.count),0);
+ const format=n=>Number(n).toLocaleString("fa-IR");
+ $("recordSessions").textContent=format(valid.length);
+ $("recordTotal").textContent=format(total);
+ $("recordAverage").textContent=format(valid.length?Math.round(total/valid.length):0);
+ $("records").innerHTML=records.length?records.slice().reverse().map(r=>`<article class="record">
+  <div class="record-main"><b>${escapeHtml(r.op||"عملیات ثبت‌شده")}</b><strong>${format(Number(r.count)||0)} <small>عدد</small></strong></div>
+  <div class="record-meta"><time>${escapeHtml(r.date||"تاریخ نامشخص")}</time>${r.memo?`<span>${escapeHtml(r.memo)}</span>`:""}</div>
+ </article>`).join(""):'<div class="records-empty"><span aria-hidden="true">▤</span><b>هنوز گزارشی ثبت نشده است</b><p>پس از ذخیرهٔ هر عملیات، خلاصه و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>';
+}
 function stop(which){if(which==="count")countCameraRequest++;else dataCameraRequest++;let s=which==="count"?countStream:dataStream;if(s)s.getTracks().forEach(t=>t.stop());if(which==="count"){countStream=null;$("video").srcObject=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("captureCount").hidden=true;$("stopCamera").disabled=true;$("cameraHint").hidden=false;}else{dataStream=null;$("datasetVideo").srcObject=null;$("datasetCamera").disabled=false;$("addSample").disabled=true;$("datasetStop").disabled=true;$("datasetHint").hidden=false;}}
 async function start(which){
  const isCount=which==="count";
