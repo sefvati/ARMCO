@@ -38,11 +38,11 @@ async function start(which){
   video.srcObject=stream;
   await video.play();
   if(isCount){
-   countStream=stream;$("cameraHint").hidden=true;$("startCamera").disabled=true;$("captureCount").disabled=true;$("stopCamera").disabled=false;
+   countStream=stream;$("cameraHint").hidden=true;$("startCamera").disabled=true;$("captureCount").disabled=false;$("stopCamera").disabled=false;
    setAiStatus(aiDetector?"دوربین فعال است؛ در حال آماده‌سازی تشخیص زنده…":"دوربین فعال است؛ "+( $("aiStatus")?.textContent||"مدل تشخیص هنوز آماده نیست"));
    stream.getVideoTracks().forEach(track=>track.addEventListener("ended",()=>{if(countStream===stream){stop("count");setAiStatus("اتصال دوربین قطع شد. برای ادامه دوباره دوربین را فعال کنید.",true);}}));
   }else{
-   dataStream=stream;$("datasetHint").hidden=true;$("datasetCamera").disabled=true;$("addSample").disabled=false;$("datasetStop").disabled=false;
+   dataStream=stream;$("datasetHint").hidden=true;$("datasetCamera").disabled=true;$("addSample").disabled=false;$("datasetStop").disabled=false;stream.getVideoTracks().forEach(track=>track.addEventListener("ended",()=>{if(dataStream===stream){stop("data");setDatasetStatus("اتصال دوربین آرشیو قطع شد؛ برای ادامه دوباره دوربین را فعال کنید.",true);}}));
   }
  }catch(e){
   if(stream)stream.getTracks().forEach(track=>track.stop());
@@ -54,7 +54,7 @@ async function start(which){
    OverconstrainedError:"تنظیمات درخواستی دوربین پشتیبانی نمی‌شود."
   };
   const message=messages[e?.name]||e?.message||"خطای ناشناخته در راه‌اندازی دوربین.";
-  if(isCount){countStream=null;$("startCamera").disabled=false;$("stopCamera").disabled=true;setAiStatus("دوربین فعال نشد: "+message,true);}
+  if(isCount){countStream=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("stopCamera").disabled=true;setAiStatus("دوربین فعال نشد: "+message,true);}
   else{dataStream=null;$("datasetCamera").disabled=false;$("datasetStop").disabled=true;}
   console.error("Camera startup failed:",e);
  }
