@@ -171,4 +171,11 @@ window.addEventListener("pagehide", () => {
   dataStream = null;
   aiLoopRunning = false;
   aiRunGeneration += 1;
+  $("startCamera").disabled = false;
+  $("stopCamera").disabled = true;
+  $("cameraHint").hidden = false;
+  $("datasetCamera").disabled = false;
+  $("datasetStop").disabled = true;
+  $("datasetHint").hidden = false;
+  $("stopAi").disabled = true;
 });
