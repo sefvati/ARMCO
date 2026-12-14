@@ -32,7 +32,8 @@
  <div class="hero-signature"><span>DESIGNED & DEVELOPED BY</span><strong>SEFVATI</strong></div>
 </section>
 
-<div class="panel">
+<div class="panel count-workspace">
+<div class="section-heading"><span class="section-icon camera-icon" aria-hidden="true">◉</span><div><span class="section-eyebrow">LIVE MONITORING</span><h2>ایستگاه تصویربرداری</h2><p>ورودی دوربین و کنترل پایش خط تولید</p></div><span class="section-index">01 / CAMERA</span></div>
 <label for="operation">نوع عملیات</label>
 <select id="operation"><option>ورودی کوره</option><option>بسته‌بندی</option><option>شمارش عمومی</option></select>
 <div class="camera-wrap"><video id="video" autoplay playsinline muted></video><canvas id="aiOverlay"></canvas><div id="cameraHint">برای شروع شمارش زنده، دوربین را فعال کنید.</div></div>
@@ -51,14 +52,15 @@
 <p class="note">برای شمارش واقعی، مدل اختصاصی آموزش‌دیده رادیاتور باید در مسیر ai/artifacts/radiator_detector.onnx قرار گیرد. پس از انتشار مدل، برنامه آن را خودکار بارگذاری می‌کند؛ در زمان استفاده هیچ عکس نمونه‌ای لازم نیست.</p>
 </div>
 </div>
-<div class="panel centered count-panel">
+<div class="panel centered count-panel session-panel">
 <div class="kpi-label"><span class="kpi-dot"></span> تعداد ثبت‌شده در این نوبت</div><div id="count" class="count">0</div>
 <div class="count-caption">شمارش خودکار بر اساس عبور رادیاتور از خط تشخیص</div>
 <div class="manual-tools" hidden><div class="actions"><button id="plus">＋ افزودن</button><button id="minus" class="secondary">− کم‌کردن</button><button id="reset" class="danger">صفر کردن</button></div><label for="adjust">اصلاح مستقیم تعداد</label><input id="adjust" type="number" min="0" value="0" inputmode="numeric"><button id="applyAdjust" class="secondary full">اعمال تعداد</button></div>
 <div class="count-divider"></div><div class="count-foot"><span>منبع شمارش</span><strong>دوربین زنده</strong></div>
 </div>
-<div class="panel">
-<label for="memo">یادداشت</label><input id="memo" placeholder="مثلاً شیفت صبح یا مدل رادیاتور">
+<div class="panel record-entry">
+<div class="section-heading compact"><span class="section-icon note-icon" aria-hidden="true">✎</span><div><span class="section-eyebrow">SHIFT LOG</span><h2>ثبت گزارش نوبت</h2></div></div>
+<label for="memo">یادداشتیادداشت</label><input id="memo" placeholder="مثلاً شیفت صبح یا مدل رادیاتور">
 <button id="saveRecord" class="full">ذخیره عملیات</button>
 </div>
 </section>
