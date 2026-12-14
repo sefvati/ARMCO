@@ -49,3 +49,10 @@ test("background visibility stops inference and foreground resumes it only once"
   assert.match(source, /document\.addEventListener\("visibilitychange", async \(\) => \{\s*if \(document\.hidden\) \{\s*if \(aiLoopRunning\) \{\s*await stopAi\(\);/);
   assert.match(source, /if \(countStream && aiDetector && !aiLoopRunning\) \{\s*setAiStatus\(/);
 });
+
+
+test("live AI avoids redundant count DOM writes and throttles metrics updates", () => {
+  assert.match(source, /const nextCount=aiCountBase\+result\.total;if\(nextCount!==count\)\{count=nextCount;renderCount\(\);\}/);
+  assert.match(source, /if\(completedAt-aiLastUiUpdate>=500\)\{aiLastUiUpdate=completedAt;\$\("aiMetrics"\)\.textContent=/);
+  assert.doesNotMatch(source, /setAiStatus\("تشخیص خودکار فعال است؛ شمارش هنگام عبور از خط سبز انجام می‌شود\."\)/);
+});
