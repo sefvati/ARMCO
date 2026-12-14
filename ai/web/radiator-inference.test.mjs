@@ -390,3 +390,60 @@ test("rejects invalid letterbox geometry before decoding", () => {
     assert.throws(() => decodeYolo26([], options), /Invalid/);
   }
 });
+
+
+test("reuses the preprocessing tensor buffer across frames and releases it on dispose", async () => {
+  const { RadiatorOnnxDetector } = await import(
+    `data:text/javascript;base64,${Buffer.from(moduleSource).toString("base64")}`
+  );
+  const originalDocument = globalThis.document;
+  globalThis.document = {
+    createElement() {
+      return {
+        width: 0,
+        height: 0,
+        getContext() {
+          return {
+            fillRect() {},
+            drawImage() {},
+            getImageData(_x, _y, width, height) {
+              return { data: new Uint8ClampedArray(width * height * 4) };
+            },
+          };
+        },
+      };
+    },
+  };
+  const tensors = [];
+  let released = false;
+  const session = {
+    inputNames: ["images"],
+    outputNames: ["output"],
+    async run(feeds) {
+      tensors.push(feeds.images.data);
+      return { output: { data: new Float32Array(6), dims: [1, 1, 6] } };
+    },
+    async release() { released = true; },
+  };
+  const ort = {
+    Tensor: class { constructor(_type, data) { this.data = data; } },
+    InferenceSession: { async create() { return session; } },
+  };
+  try {
+    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 32 });
+    await detector.load();
+    await detector.detect({ videoWidth: 64, videoHeight: 48 });
+    await detector.detect({ videoWidth: 64, videoHeight: 48 });
+    assert.equal(tensors.length, 2);
+    assert.equal(tensors[0], tensors[1], "the same Float32Array should be reused between frames");
+    assert.equal(tensors[0].length, 3 * 32 * 32);
+    await detector.dispose();
+    assert.equal(released, true);
+    assert.equal(detector.inputBuffer, null);
+    assert.equal(detector.canvas, null);
+    assert.equal(detector.context, null);
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  }
+});
