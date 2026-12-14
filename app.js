@@ -157,3 +157,11 @@ window.addEventListener("appinstalled", () => {
 if (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone) {
   if (installButton) installButton.hidden = true;
 }
+
+// Release camera hardware when the document is being navigated away from or
+// placed into the back-forward cache. This prevents a stale camera session
+// from holding the device after leaving the app.
+window.addEventListener("pagehide", () => {
+  void stop("count");
+  stop("data");
+});
