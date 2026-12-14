@@ -18,7 +18,14 @@ async function start(which){
  let stream=null;
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw new Error("مرورگر یا نشانی فعلی از دوربین پشتیبانی نمی‌کند؛ صفحه باید با HTTPS باز شود.");
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+  const preferred={video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false};
+  try{
+   stream=await navigator.mediaDevices.getUserMedia(preferred);
+  }catch(cameraError){
+   // Some Android devices reject ideal camera constraints even though a usable camera exists.
+   if(!["OverconstrainedError","NotFoundError"].includes(cameraError?.name))throw cameraError;
+   stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
+  }
   video.srcObject=stream;
   await video.play();
   if(isCount){
