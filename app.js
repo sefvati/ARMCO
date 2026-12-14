@@ -92,7 +92,7 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
 let aiDetector=null,aiTracker=null,aiLoopRunning=false,aiModelUrl=null,aiBusy=false,aiInferenceTask=null,aiRunGeneration=0,aiLastDetections=[],aiFrameTimes=[],aiCountBase=count;
 const AI_TARGET_FPS=12,AI_LINE_STORAGE="rc_ai_line_settings";
 let aiLineSettings=(()=>{const defaults={position:50,direction:"both"};try{const v=JSON.parse(localStorage.getItem(AI_LINE_STORAGE)||"{}")||{};return{position:Math.min(90,Math.max(10,Number(v.position)||defaults.position)),direction:["both","negative-to-positive","positive-to-negative"].includes(v.direction)?v.direction:defaults.direction};}catch(_){return defaults;}})();
-function saveAiLineSettings(){localStorage.setItem(AI_LINE_STORAGE,JSON.stringify(aiLineSettings));}
+function saveAiLineSettings(){try{localStorage.setItem(AI_LINE_STORAGE,JSON.stringify(aiLineSettings));}catch(_){setAiStatus("تنظیم خط شمارش در این نشست اعمال شد، اما مرورگر امکان ذخیره دائمی آن را نداد.",true);}}
 function renderAiLineSettings(){const p=$("linePosition"),d=$("lineDirection"),out=$("linePositionValue");if(p)p.value=aiLineSettings.position;if(d)d.value=aiLineSettings.direction;if(out)out.textContent=`${aiLineSettings.position}٪`;}
 renderAiLineSettings();
 $("linePosition")?.addEventListener("input",event=>{aiLineSettings.position=Math.min(90,Math.max(10,Number(event.target.value)||50));renderAiLineSettings();saveAiLineSettings();if(aiTracker&&$("video").videoHeight){aiCountBase=count;aiTracker.reset();aiTracker.line={x1:0,y1:$("video").videoHeight*aiLineSettings.position/100,x2:$("video").videoWidth,y2:$("video").videoHeight*aiLineSettings.position/100};}drawAiOverlay();});
