@@ -30,3 +30,9 @@ test("stale camera failures cannot overwrite the current camera UI", () => {
 test("pagehide invalidates pending camera permission requests", () => {
   assert.match(source, /window\.addEventListener\("pagehide", \(\) => \{\s*\/\/ Invalidate permission prompts still pending when the page is suspended\.\s*countCameraRequest\+\+;\s*dataCameraRequest\+\+;/);
 });
+
+
+test("pagehide uses one lifecycle handler and synchronously releases both cameras", () => {
+  assert.equal((source.match(/addEventListener\\("pagehide"/g) || []).length, 1);
+  assert.match(source, /window\\.addEventListener\\("pagehide", \\(\\) => \\{[\\s\\S]*?void stopAi\\(\\);[\\s\\S]*?countCameraRequest\\+\\+;[\\s\\S]*?dataCameraRequest\\+\\+;[\\s\\S]*?for \\(const stream of \\[countStream, dataStream\\]\\)/);
+});

@@ -137,14 +137,6 @@ document.addEventListener("visibilitychange", async () => {
 });
 
 
-// Release camera hardware when the page is being closed or navigated away from.
-// This prevents a stale media session from keeping the camera active in the background.
-window.addEventListener("pagehide", () => {
-  void stopAi();
-  originalStopCamera("count");
-  originalStopCamera("data");
-});
-
 // Offer the native install prompt on supported Android browsers.
 let deferredInstallPrompt = null;
 const installButton = $("installApp");
@@ -181,6 +173,9 @@ if (window.matchMedia?.("(display-mode: standalone)").matches || window.navigato
 // from holding the device after leaving the app.
 window.addEventListener("pagehide", () => {
   // Invalidate permission prompts still pending when the page is suspended.
+  // stopAi invalidates its inference generation immediately; camera tracks below
+  // are stopped synchronously because pagehide may suspend this document.
+  void stopAi();
   countCameraRequest++;
   dataCameraRequest++;
   // pagehide may suspend the document immediately: stop tracks synchronously
