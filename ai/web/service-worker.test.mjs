@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const source = await readFile(new URL("../../sw.js", import.meta.url), "utf8");
 
-function createWorker(network = async () => new Response("network")) {
+function createWorker(network = async () => new Response("network"), { failPut = false } = {}) {
   const keyOf = key => { const value = typeof key === "string" ? key : key.url; return new URL(value, "https://example.test/").href; };
   const handlers = {}, stores = new Map();
   const caches = {
@@ -15,7 +15,7 @@ function createWorker(network = async () => new Response("network")) {
       return {
         async addAll(paths) { for (const path of paths) store.set(keyOf(path), new Response(path)); },
         async match(key) { return store.get(keyOf(key)); },
-        async put(key, value) { store.set(keyOf(key), value); },
+        async put(key, value) { if (failPut) throw new Error("storage quota exceeded"); store.set(keyOf(key), value); },
       };
     },
     async keys() { return [...stores.keys()]; },
@@ -52,7 +52,7 @@ test("navigation uses network and updates cached app shell", async () => {
   const worker = createWorker(async () => new Response("fresh app shell"));
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/app/" });
   assert.equal(await response.text(), "fresh app shell");
-  const cache = await worker.caches.open("radiator-counter-v14");
+  const cache = await worker.caches.open("radiator-counter-v15");
   assert.equal(await (await cache.match("https://example.test/app/")).text(), "fresh app shell");
 });
 
@@ -75,7 +75,7 @@ test("same-origin static assets are served cache-first", async () => {
 test("install precaches all declared PWA launcher icons", async () => {
   const worker = createWorker();
   await install(worker);
-  const cache = await worker.caches.open("radiator-counter-v14");
+  const cache = await worker.caches.open("radiator-counter-v15");
   for (const icon of [
     "./icons/radiator.svg",
     "./icons/radiator-192.svg",
@@ -100,4 +100,12 @@ test("trained ONNX model is cached after download and available offline", async 
   online = false;
   const second = await request(worker, { method: "GET", mode: "cors", url });
   assert.equal(await second.text(), "trained-model-bytes");
+});
+
+
+test("model download remains usable when browser cache storage is full", async () => {
+  const worker = createWorker(async () => new Response("model-from-network"), { failPut: true });
+  const url = "https://example.test/ai/artifacts/radiator_detector.onnx";
+  const response = await request(worker, { method: "GET", mode: "cors", url });
+  assert.equal(await response.text(), "model-from-network");
 });
