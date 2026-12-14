@@ -19,9 +19,10 @@
   </div>
 </header>
 <main>
-<nav class="tabs">
-<button class="tab active" data-tab="countTab">شمارش زنده</button>
-<button class="tab" data-tab="historyTab">گزارش‌ها</button>
+<nav class="tabs" aria-label="بخش‌های برنامه" role="tablist">
+<button class="tab active" id="countTabButton" type="button" role="tab" aria-selected="true" aria-controls="countTab" data-tab="countTab">شمارش زنده</button>
+<button class="tab" id="historyTabButton" type="button" role="tab" aria-selected="false" aria-controls="historyTab" data-tab="historyTab">گزارش‌ها</button>
+<button class="tab" id="datasetTabButton" type="button" role="tab" aria-selected="false" aria-controls="datasetTab" data-tab="datasetTab">آرشیو نمونه‌ها</button>
 </nav>
 
 <section id="countTab" class="tabpage active">
@@ -56,7 +57,7 @@
 </div>
 </section>
 
-<section id="datasetTab" class="tabpage" hidden>
+<section id="datasetTab" class="tabpage">
 <div class="panel">
 <h2>آرشیو داده‌های آموزشی (بخش داخلی)</h2>
 <p>این بخش برای استفاده عادی شمارش زنده لازم نیست.</p>
