@@ -1,6 +1,8 @@
 const $=id=>document.getElementById(id);
 function loadCurrentCount(){try{const value=Number.parseInt(localStorage.getItem("rc_current_count")||"0",10);return Number.isFinite(value)&&value>=0?value:0;}catch(_){return 0;}}
 let count=loadCurrentCount(), persistedCount=count, countStream=null, dataStream=null;
+// Invalidate pending getUserMedia requests whenever a camera is stopped.
+let countCameraRequest=0, dataCameraRequest=0;
 function loadRecords(){try{const value=JSON.parse(localStorage.getItem("rc_records")||"[]");return Array.isArray(value)?value:[];}catch(_){return[];}}
 let records=loadRecords();
 let samples=[];
@@ -21,9 +23,11 @@ function renderCount(){
  }
 }
 function renderRecords(){$("records").innerHTML=records.length?records.slice().reverse().map(r=>`<div class="record"><b>${escapeHtml(r.op)}</b> — ${r.count} عدد<br>${escapeHtml(r.date)} ${r.memo?"— "+escapeHtml(r.memo):""}</div>`).join(""):"هنوز گزارشی ذخیره نشده است.";}
-function stop(which){let s=which==="count"?countStream:dataStream;if(s)s.getTracks().forEach(t=>t.stop());if(which==="count"){countStream=null;$("video").srcObject=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("captureCount").hidden=true;$("stopCamera").disabled=true;$("cameraHint").hidden=false;}else{dataStream=null;$("datasetVideo").srcObject=null;$("datasetCamera").disabled=false;$("addSample").disabled=true;$("datasetStop").disabled=true;$("datasetHint").hidden=false;}}
+function stop(which){if(which==="count")countCameraRequest++;else dataCameraRequest++;let s=which==="count"?countStream:dataStream;if(s)s.getTracks().forEach(t=>t.stop());if(which==="count"){countStream=null;$("video").srcObject=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("captureCount").hidden=true;$("stopCamera").disabled=true;$("cameraHint").hidden=false;}else{dataStream=null;$("datasetVideo").srcObject=null;$("datasetCamera").disabled=false;$("addSample").disabled=true;$("datasetStop").disabled=true;$("datasetHint").hidden=false;}}
 async function start(which){
  const isCount=which==="count";
+ const requestId=isCount?++countCameraRequest:++dataCameraRequest;
+ const isCurrentRequest=()=>requestId===(isCount?countCameraRequest:dataCameraRequest);
  const video=$(isCount?"video":"datasetVideo");
  let stream=null;
  try{
@@ -36,8 +40,10 @@ async function start(which){
    if(!["OverconstrainedError","NotFoundError"].includes(cameraError?.name))throw cameraError;
    stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
   }
+  if(!isCurrentRequest()){stream.getTracks().forEach(track=>track.stop());return;}
   video.srcObject=stream;
   await video.play();
+  if(!isCurrentRequest()){stream.getTracks().forEach(track=>track.stop());if(video.srcObject===stream)video.srcObject=null;return;}
   if(isCount){
    countStream=stream;$("cameraHint").hidden=true;$("startCamera").disabled=true;$("captureCount").disabled=false;$("captureCount").hidden=false;$("stopCamera").disabled=false;
    setAiStatus(aiDetector?"دوربین فعال است؛ در حال آماده‌سازی تشخیص زنده…":"دوربین فعال است؛ "+( $("aiStatus")?.textContent||"مدل تشخیص هنوز آماده نیست"));
@@ -107,7 +113,7 @@ async function startAiLoop(){const video=$("video");if(!aiDetector||!countStream
 async function loadDefaultModel(){const modelPath="./ai/artifacts/radiator_detector.onnx";try{setAiStatus("در حال بررسی مدل تشخیص خودکار…");const response=await fetch(modelPath,{method:"HEAD",cache:"no-store"});if(!response.ok){setAiStatus("دوربین آماده استفاده است؛ مدل اختصاصی رادیاتور هنوز منتشر نشده و شمارش خودکار پس از آماده‌شدن مدل فعال می‌شود.");return;}aiModelUrl=modelPath;const[{RadiatorOnnxDetector},ort]=await Promise.all([import("./ai/web/radiator-inference.js"),loadOrtRuntime()]);setAiStatus("در حال بارگذاری مدل تشخیص رادیاتور…");aiDetector=new RadiatorOnnxDetector({ort,modelUrl:aiModelUrl,confidenceThreshold:.4,inputSize:640});await aiDetector.load();setAiStatus("مدل آماده است. دوربین را روشن کنید تا شمارش زنده آغاز شود.");if(countStream)await startAiLoop();}catch(error){aiDetector=null;setAiStatus("بارگذاری خودکار مدل انجام نشد: "+(error?.message||error),true);}}
 $("stopAi").addEventListener("click",stopAi);
 const originalStopCamera=stop;
-stop=async function(which){if(which==="count"){await stopAi();const canvas=$("aiOverlay");if(canvas)canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);}return originalStopCamera(which);};
+stop=async function(which){if(which==="count"){originalStopCamera(which);await stopAi();const canvas=$("aiOverlay");if(canvas)canvas.getContext("2d").clearRect(0,0,canvas.width,canvas.height);return;}return originalStopCamera(which);};
 const originalStartCamera=start;
 start=async function(which){await originalStartCamera(which);if(which==="count"&&countStream&&aiDetector){const video=$("video");if(video.readyState>=2)await startAiLoop();else video.addEventListener("loadeddata",()=>startAiLoop(),{once:true});}};
 loadDefaultModel();
