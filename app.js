@@ -11,6 +11,7 @@ function openDB(){return new Promise((resolve,reject)=>{if(!("indexedDB"in windo
 async function dbAdd(item){const db=await openDB();return new Promise((resolve,reject)=>{let settled=false;const finish=error=>{if(settled)return;settled=true;db.close();error?reject(error):resolve();};try{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).add(item);tx.oncomplete=()=>finish();tx.onerror=()=>finish(tx.error||new Error("ثبت تصویر در آرشیو ناموفق بود."));tx.onabort=()=>finish(tx.error||new Error("ثبت تصویر لغو شد؛ فضای ذخیره‌سازی را بررسی کنید."));}catch(error){finish(error);}});}
 async function dbAll(){const db=await openDB();return new Promise((resolve,reject)=>{let settled=false;const finish=(error,value)=>{if(settled)return;settled=true;db.close();error?reject(error):resolve(value);};try{const tx=db.transaction(STORE,"readonly"),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>finish(null,r.result);r.onerror=()=>finish(r.error||new Error("خواندن آرشیو تصاویر ناموفق بود."));tx.onabort=()=>finish(tx.error||new Error("خواندن آرشیو تصاویر لغو شد."));}catch(error){finish(error);}});}
 async function dbClear(){const db=await openDB();return new Promise((resolve,reject)=>{let settled=false;const finish=error=>{if(settled)return;settled=true;db.close();error?reject(error):resolve();};try{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).clear();tx.oncomplete=()=>finish();tx.onerror=()=>finish(tx.error||new Error("پاک‌کردن آرشیو ناموفق بود."));tx.onabort=()=>finish(tx.error||new Error("پاک‌کردن آرشیو لغو شد."));}catch(error){finish(error);}});}
+async function dbDelete(id){const db=await openDB();return new Promise((resolve,reject)=>{let settled=false;const finish=error=>{if(settled)return;settled=true;db.close();error?reject(error):resolve();};try{const tx=db.transaction(STORE,"readwrite");tx.objectStore(STORE).delete(id);tx.oncomplete=()=>finish();tx.onerror=()=>finish(tx.error||new Error("حذف تصویر ناموفق بود."));tx.onabort=()=>finish(tx.error||new Error("حذف تصویر لغو شد."));}catch(error){finish(error);}});}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function csvCell(value){let text=String(value??"");if(/^[\s\u0000-\u001f]*[=+@-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';}
 function renderCount(){
@@ -90,7 +91,47 @@ $("datasetCamera").onclick=()=>start("data");$("datasetStop").onclick=()=>stop("
 $("addSample").onclick=async()=>{if(!dataStream)return;try{const blob=await photo($("datasetVideo"));if(!blob)throw new Error("گرفتن تصویر از دوربین ناموفق بود.");await dbAdd({blob,label:$("sampleType").value,date:new Date().toISOString()});await renderSamples();setDatasetStatus("تصویر با موفقیت به آرشیو اضافه شد.");}catch(error){setDatasetStatus("ذخیرهٔ تصویر انجام نشد: "+(error?.message||error),true);}};
 let sampleObjectUrls=[];
 function setDatasetStatus(message,isError=false){const el=$("datasetHint");if(el){el.textContent=message;el.dataset.state=isError?"error":"normal";}}
-async function renderSamples(){const box=$("sampleList");try{const all=await dbAll();for(const url of sampleObjectUrls)URL.revokeObjectURL(url);sampleObjectUrls=[];$("sampleCount").textContent=`${all.length.toLocaleString("fa-IR")} تصویر در آرشیو نمونه‌ها`;box.innerHTML="";for(const s of all.slice(-12).reverse()){const d=document.createElement("div");d.className="sample";const img=document.createElement("img");img.src=URL.createObjectURL(s.blob);sampleObjectUrls.push(img.src);const t=document.createElement("div");t.textContent=s.label+" · "+new Date(s.date).toLocaleDateString("fa-IR");d.append(img,t);box.append(d);}return true;}catch(error){$("sampleCount").textContent="آرشیو تصاویر در دسترس نیست";box.textContent="خطا در خواندن آرشیو: "+(error?.message||error);return false;}}
+async function renderSamples(){
+ const box=$("sampleList");
+ try{
+  const all=await dbAll();
+  for(const url of sampleObjectUrls)URL.revokeObjectURL(url);
+  sampleObjectUrls=[];
+  $("sampleCount").textContent=`${all.length.toLocaleString("fa-IR")} تصویر در آرشیو نمونه‌ها · نمایش ۱۲ نمونهٔ آخر`;
+  box.innerHTML="";
+  if(!all.length){
+   const empty=document.createElement("div");empty.className="samples-empty";
+   empty.innerHTML='<span aria-hidden="true">▧</span><b>آرشیو هنوز خالی است</b><p>با فعال‌کردن دوربین آرشیو، اولین تصویر را ثبت کنید.</p>';
+   box.append(empty);return true;
+  }
+  for(const s of all.slice(-12).reverse()){
+   const card=document.createElement("article");card.className="sample";
+   const img=document.createElement("img");img.loading="lazy";img.alt="نمونهٔ تصویری "+(s.label||"رادیاتور");
+   img.src=URL.createObjectURL(s.blob);sampleObjectUrls.push(img.src);
+   const info=document.createElement("div");info.className="sample-info";
+   const label=document.createElement("strong");label.className="sample-label";label.textContent=s.label||"نمونهٔ بدون برچسب";
+   const date=document.createElement("time");date.className="sample-date";
+   const parsedDate=new Date(s.date);date.textContent=Number.isNaN(parsedDate.getTime())?"تاریخ نامشخص":parsedDate.toLocaleString("fa-IR",{dateStyle:"medium",timeStyle:"short"});
+   info.append(label,date);
+   const actions=document.createElement("div");actions.className="sample-actions";
+   const deleteButton=document.createElement("button");deleteButton.type="button";deleteButton.className="sample-delete";deleteButton.dataset.sampleId=String(s.id);deleteButton.textContent="حذف تصویر";
+   actions.append(deleteButton);card.append(img,info,actions);box.append(card);
+  }
+  return true;
+ }catch(error){
+  $("sampleCount").textContent="آرشیو تصاویر در دسترس نیست";
+  box.textContent="خطا در خواندن آرشیو: "+(error?.message||error);return false;
+ }
+}
+$("sampleList").addEventListener("click",async event=>{
+ const button=event.target.closest("button[data-sample-id]");
+ if(!button)return;
+ const id=Number(button.dataset.sampleId);
+ if(!Number.isSafeInteger(id)||id<1)return;
+ button.disabled=true;
+ try{await dbDelete(id);await renderSamples();setDatasetStatus("تصویر انتخاب‌شده از آرشیو حذف شد.");}
+ catch(error){button.disabled=false;setDatasetStatus("حذف تصویر انجام نشد: "+(error?.message||error),true);}
+});
 $("exportDataset").onclick=async()=>{try{const all=await dbAll();if(!all.length){alert("هنوز تصویری ثبت نشده است.");return;}if(typeof JSZip==="undefined"){alert("برای ساخت ZIP اینترنت لازم است. صفحه را با اینترنت باز کنید و دوباره تلاش کنید.");return;}const zip=new JSZip();let csv="filename,label,date\r\n";for(let i=0;i<all.length;i++){const s=all[i],name="image_"+String(i+1).padStart(4,"0")+".jpg";zip.file("images/"+name,s.blob);csv+=[name,s.label,s.date].map(csvCell).join(",")+"\r\n";}zip.file("metadata.csv","\uFEFF"+csv);zip.file("README.txt","تصاویر هنوز bounding box یا برچسب مکانی YOLO ندارند؛ برای آموزش تشخیص شیء باید هر رادیاتور جداگانه کادرگذاری شود.");const blob=await zip.generateAsync({type:"blob"});download(blob,"radiator-training-samples.zip");}catch(error){setDatasetStatus("خروجی گرفتن از آرشیو ناموفق بود: "+(error?.message||error),true);}};
 $("clearDataset").onclick=async()=>{if(confirm("تمام تصاویر آرشیو پاک شوند؟")){try{await dbClear();await renderSamples();setDatasetStatus("آرشیو تصاویر پاک شد.");}catch(error){setDatasetStatus("پاک‌کردن آرشیو انجام نشد: "+(error?.message||error),true);}}};
 const appTabs=[...document.querySelectorAll(".tab")];
