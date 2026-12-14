@@ -25,7 +25,7 @@
 <button class="tab" id="datasetTabButton" type="button" role="tab" aria-selected="false" aria-controls="datasetTab" data-tab="datasetTab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-4 3 2 3-3 3 5"/></svg><span>آرشیو نمونه‌ها</span></button>
 </nav>
 
-<section id="countTab" class="tabpage active">
+<section id="countTab" class="tabpage active" role="tabpanel" aria-labelledby="countTabButton" tabindex="0">
 <div class="panel">
 <label for="operation">نوع عملیات</label>
 <select id="operation"><option>ورودی کوره</option><option>بسته‌بندی</option><option>شمارش عمومی</option></select>
@@ -57,7 +57,7 @@
 </div>
 </section>
 
-<section id="datasetTab" class="tabpage">
+<section id="datasetTab" class="tabpage" role="tabpanel" aria-labelledby="datasetTabButton" tabindex="0"><div class="workspace-intro"><span class="workspace-kicker">DATA LIBRARY</span><h2>مدیریت آرشیو تصاویر</h2><p>نمونه‌ها را ثبت و برای آماده‌سازی مجموعهٔ آموزشی نگهداری کنید.</p></div>
 <div class="panel">
 <h2>آرشیو داده‌های آموزشی (بخش داخلی)</h2>
 <p>این بخش برای استفاده عادی شمارش زنده لازم نیست.</p>
@@ -70,7 +70,7 @@
 </div>
 </section>
 
-<section id="historyTab" class="tabpage">
+<section id="historyTab" class="tabpage" role="tabpanel" aria-labelledby="historyTabButton" tabindex="0"><div class="workspace-intro"><span class="workspace-kicker">PRODUCTION LOG</span><h2>گزارش عملکرد خط</h2><p>سوابق ثبت‌شده را مرور و در قالب فایل خروجی دریافت کنید.</p></div>
 <div class="panel">
 <div class="section-head"><h2>سوابق عملیات</h2><button id="exportCsv" class="secondary">خروجی CSV</button></div>
 <div id="records" class="records">هنوز گزارشی ذخیره نشده است.</div>
