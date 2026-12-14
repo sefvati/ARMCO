@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "ai/web/**"
+      - "app.js"
       - "sw.js"
       - ".github/workflows/ai-web-tests.yml"
   pull_request:
@@ -25,6 +26,7 @@ jobs:
           node-version: 22
       - name: Test browser AI modules
         run: |
+          node --check app.js
           node --test ai/web/radiator-inference.test.mjs
           node --test ai/web/line-counter.test.mjs
           node --test ai/web/service-worker.test.mjs
