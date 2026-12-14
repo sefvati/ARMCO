@@ -129,6 +129,14 @@ document.addEventListener("visibilitychange", async () => {
 });
 
 
+// Release camera hardware when the page is being closed or navigated away from.
+// This prevents a stale media session from keeping the camera active in the background.
+window.addEventListener("pagehide", () => {
+  void stopAi();
+  originalStopCamera("count");
+  originalStopCamera("data");
+});
+
 // Offer the native install prompt on supported Android browsers.
 let deferredInstallPrompt = null;
 const installButton = $("installApp");
