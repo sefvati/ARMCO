@@ -18,3 +18,15 @@ test("camera startup checks cancellation again after video playback begins", () 
 test("count camera is stopped before awaiting inference shutdown", () => {
   assert.match(source, /stop=async function\(which\)\{if\(which==="count"\)\{originalStopCamera\(which\);await stopAi\(\);/);
 });
+
+test("camera fallback does not request access after cancellation", () => {
+  assert.match(source, /if\(!isCurrentRequest\(\)\)return;\s*stream=await navigator\.mediaDevices\.getUserMedia\(\{video:true,audio:false\}\);/);
+});
+
+test("stale camera failures cannot overwrite the current camera UI", () => {
+  assert.match(source, /if\(stream\)stream\.getTracks\(\)\.forEach\(track=>track\.stop\(\)\);\s*if\(!isCurrentRequest\(\)\)return;/);
+});
+
+test("pagehide invalidates pending camera permission requests", () => {
+  assert.match(source, /window\.addEventListener\("pagehide", \(\) => \{\s*\/\/ Invalidate permission prompts still pending when the page is suspended\.\s*countCameraRequest\+\+;\s*dataCameraRequest\+\+;/);
+});

@@ -38,6 +38,7 @@ async function start(which){
   }catch(cameraError){
    // Some Android devices reject ideal camera constraints even though a usable camera exists.
    if(!["OverconstrainedError","NotFoundError"].includes(cameraError?.name))throw cameraError;
+   if(!isCurrentRequest())return;
    stream=await navigator.mediaDevices.getUserMedia({video:true,audio:false});
   }
   if(!isCurrentRequest()){stream.getTracks().forEach(track=>track.stop());return;}
@@ -53,7 +54,8 @@ async function start(which){
   }
  }catch(e){
   if(stream)stream.getTracks().forEach(track=>track.stop());
-  video.srcObject=null;
+  if(!isCurrentRequest())return;
+  if(video.srcObject===stream||!stream)video.srcObject=null;
   const messages={
    NotAllowedError:"مجوز دسترسی به دوربین رد شده است. مجوز Camera را در مرورگر فعال کنید.",
    NotFoundError:"هیچ دوربین قابل استفاده‌ای در دستگاه پیدا نشد.",
@@ -178,6 +180,9 @@ if (window.matchMedia?.("(display-mode: standalone)").matches || window.navigato
 // placed into the back-forward cache. This prevents a stale camera session
 // from holding the device after leaving the app.
 window.addEventListener("pagehide", () => {
+  // Invalidate permission prompts still pending when the page is suspended.
+  countCameraRequest++;
+  dataCameraRequest++;
   // pagehide may suspend the document immediately: stop tracks synchronously
   // instead of waiting for an in-flight inference promise to settle.
   for (const stream of [countStream, dataStream]) {
