@@ -56,3 +56,8 @@ test("live AI avoids redundant count DOM writes and throttles metrics updates", 
   assert.match(source, /if\(completedAt-aiLastUiUpdate>=500\)\{aiLastUiUpdate=completedAt;\$\("aiMetrics"\)\.textContent=/);
   assert.doesNotMatch(source, /setAiStatus\("تشخیص خودکار فعال است؛ شمارش هنگام عبور از خط سبز انجام می‌شود\."\)/);
 });
+
+
+test("live tracker bounds archived identities to a mobile-friendly limit", () => {
+  assert.match(source, /reidWindowFrames:30,maxLostTracks:60/);
+});
