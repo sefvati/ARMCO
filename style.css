@@ -367,3 +367,32 @@ button.danger:before{border-color:#ffd0d0;background:linear-gradient(145deg,#ffe
 #countTab .record-entry input{margin-bottom:3px}
 @media(max-width:850px){#countTab.active{display:block}#countTab>.count-workspace,#countTab>.session-panel,#countTab>.record-entry{margin-bottom:16px}#countTab>.session-panel{min-height:245px}}
 @media(max-width:480px){.section-heading{gap:10px;padding-bottom:12px}.section-icon{width:39px;height:39px;flex-basis:39px}.section-heading h2{font-size:15px}.section-index{font-size:7px;padding:5px 6px}.count-workspace{padding:15px}.count-workspace .actions button{min-height:48px}button{gap:7px;padding-inline:11px;font-size:12px}button:before{width:21px;height:21px;flex-basis:21px;font-size:12px}}
+
+/* Production reporting surface */
+.report-intro{background:radial-gradient(ellipse at 10% 0%,#3ad9c522,transparent 42%),linear-gradient(112deg,#183d49,#102431 72%)}
+.report-intro:before{content:"";position:absolute;inset:auto 20px -65px auto;width:190px;height:130px;border:1px solid #6be6d51c;border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 0 15px #6be6d508,0 0 0 31px #6be6d505}
+.report-panel{padding:24px}
+.report-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:19px;padding-bottom:17px;border-bottom:1px solid #47717b55}
+.report-toolbar h2{margin:4px 0 2px;color:#effaf8;font-size:18px}
+.report-toolbar p{margin:0;color:#96b2bd;font-size:11px}
+.report-mark{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border:1px solid #8bfff0a1;border-radius:16px;background:linear-gradient(145deg,#8bfff0,#35cdbc 30%,#08747e 72%,#06404d);box-shadow:inset 2px 2px 4px #efffffa8,inset -4px -5px 7px #004a56,0 5px 0 #06434d,0 9px 16px #0007;color:#eafffb;font-size:26px;text-shadow:0 2px 0 #07525a}
+.records-overview{gap:12px;margin:0 0 23px}
+.record-stat{position:relative;min-height:110px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;padding:15px 16px;border:1px solid #47717b;border-radius:15px;background:radial-gradient(ellipse at 100% 0%,#4fe0c71b,transparent 60%),linear-gradient(145deg,#1b3d49,#0b202b);box-shadow:inset 0 1px #ffffff18,0 7px 15px #0004}
+.record-stat:after{content:"";position:absolute;right:-21px;bottom:-38px;width:85px;height:85px;border:1px solid #6de6d31c;border-radius:50%;box-shadow:0 0 0 9px #6de6d309}
+.record-stat span{color:#a7c3ca;font-size:11px;font-weight:800}
+.record-stat strong{position:relative;z-index:1;color:#75efda;font-size:clamp(25px,4vw,34px);font-weight:950;line-height:1.2;font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #07515a,0 6px 12px #0007}
+.report-list-head{align-items:center;margin:0 0 13px;padding:0 0 13px;border-bottom:1px solid #47717b55}
+.report-list-head h2{margin:4px 0 0;font-size:16px}
+.report-list-head button{flex:0 0 auto;min-width:135px}
+.records{display:grid;gap:10px}
+.record{position:relative;overflow:hidden;padding:15px 16px;border:1px solid #3a5e6b;border-radius:14px;background:linear-gradient(145deg,#173744,#0d202b);box-shadow:inset 0 1px #ffffff12,0 5px 12px #0003;transition:border-color .18s,transform .18s}
+.record:before{content:"";position:absolute;inset:0 0 0 auto;width:3px;background:linear-gradient(180deg,#67ead4,#168a92)}
+.record:hover{border-color:#5ac8bb;transform:translateY(-1px)}
+.record-main strong{color:#74ead7;font-size:18px;font-variant-numeric:tabular-nums}
+.record-meta{gap:9px 14px;color:#91acb8}
+.records-empty{padding:34px 18px;border:1px dashed #47717b;border-radius:15px;background:linear-gradient(145deg,#132f3b,#0b1c27);text-align:center}
+.records-empty>span{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;border:1px solid #5ccfbe66;border-radius:14px;background:linear-gradient(145deg,#245a61,#12313c);color:#83f0dd;font-size:23px;box-shadow:inset 0 1px #ffffff22,0 5px 12px #0005}
+.records-empty b{color:#d9eeeb;font-size:13px}
+.records-empty p{max-width:380px;margin:6px auto 0;color:#8daab4;font-size:11px}
+#clearRecords{margin-top:17px}
+@media(max-width:520px){.report-panel{padding:16px}.report-toolbar h2{font-size:16px}.report-mark{width:44px;height:44px;flex-basis:44px}.records-overview{gap:8px}.record-stat{min-height:94px;padding:12px 10px}.record-stat span{font-size:10px}.report-list-head button{min-width:112px;padding-inline:9px}}

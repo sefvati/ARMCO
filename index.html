@@ -78,14 +78,15 @@
 </div>
 </section>
 
-<section id="historyTab" class="tabpage" role="tabpanel" aria-labelledby="historyTabButton" tabindex="0"><div class="workspace-intro"><span class="workspace-kicker">PRODUCTION LOG</span><h2>گزارش عملکرد خط</h2><p>سوابق ثبت‌شده را مرور و در قالب فایل خروجی دریافت کنید.</p></div>
-<div class="panel">
+<section id="historyTab" class="tabpage" role="tabpanel" aria-labelledby="historyTabButton" tabindex="0"><div class="workspace-intro report-intro"><span class="workspace-kicker">PRODUCTION LOG</span><h2>گزارش عملکرد خط</h2><p>سوابق ثبت‌شده را مرور و در قالب فایل خروجی دریافت کنید.</p></div>
+<div class="panel report-panel">
+<div class="report-toolbar"><div><span class="section-eyebrow">SHIFT PERFORMANCE</span><h2>نمای کلی تولید</h2><p>شاخص‌ها بر اساس گزارش‌های ذخیره‌شده در همین دستگاه محاسبه می‌شوند.</p></div><span class="report-mark" aria-hidden="true">▥</span></div>
 <div class="records-overview" aria-label="خلاصه گزارش‌ها">
  <div class="record-stat"><span>تعداد گزارش‌ها</span><strong id="recordSessions">۰</strong></div>
  <div class="record-stat"><span>مجموع ثبت‌شده</span><strong id="recordTotal">۰</strong></div>
  <div class="record-stat"><span>میانگین هر گزارش</span><strong id="recordAverage">۰</strong></div>
 </div>
-<div class="section-head"><h2>سوابق عملیات</h2><button id="exportCsv" class="secondary">خروجی CSV</button></div>
+<div class="section-head report-list-head"><div><span class="section-eyebrow">ACTIVITY HISTORY</span><h2>سوابق عملیات</h2></div><button id="exportCsv" class="secondary">خروجی CSV</button></div>
 <div id="records" class="records">هنوز گزارشی ذخیره نشده است.</div>
 <button id="clearRecords" class="danger full">پاک کردن سوابق</button>
 </div>
