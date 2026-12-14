@@ -41,3 +41,7 @@
 - ردیاب و شمارنده خط مجازی: ai/web/line-counter.js
 - آزمون‌های ماژول‌های مرورگر: ai/web/*.test.mjs
 - گردش اجرای آزمون‌ها در GitHub Actions: .github/workflows/ai-web-tests.yml
+
+راهنمای آزمایش نسخهٔ اولیه روی گوشی:
+- TEST_GUIDE_FA.md
+- نسخهٔ آنلاین: https://sefvati.github.io/radiator-counter/
