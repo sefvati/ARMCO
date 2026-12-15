@@ -719,3 +719,19 @@ test("keeps IoU association finite for very large valid boxes and rejects overfl
   assert.equal(next.activeTracks[0].id, first.activeTracks[0].id);
   assert.equal(next.activeTracks[0].box.score, 0.95);
 });
+
+
+test("suppresses duplicate boxes by confidence while preserving source order for new track IDs", () => {
+  const c = new RadiatorLineCounter({
+    line: { x1: 0, y1: 220, x2: 400, y2: 220 },
+    maxDistance: 60,
+  });
+  const leftWeak = { x: 20, y: 20, width: 20, height: 20, score: 0.72 };
+  const right = { x: 220, y: 20, width: 20, height: 20, score: 0.81 };
+  const leftStrong = { ...leftWeak, score: 0.96 };
+  const result = c.update([leftWeak, right, leftStrong]);
+  assert.equal(result.activeTracks.length, 2);
+  assert.equal(result.activeTracks[0].box, leftStrong);
+  assert.equal(result.activeTracks[1].box, right);
+  assert.deepEqual(result.activeTracks.map(track => track.id), [1, 2]);
+});
