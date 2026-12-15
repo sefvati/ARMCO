@@ -447,3 +447,36 @@ test("reuses the preprocessing tensor buffer across frames and releases it on di
     else globalThis.document = originalDocument;
   }
 });
+
+test("loads a fetched binary model without issuing a second URL request", async () => {
+  const { RadiatorOnnxDetector } = await import(
+    `data:text/javascript;base64,${Buffer.from(moduleSource).toString("base64")}`
+  );
+  const modelBytes = new Uint8Array([1, 2, 3, 4]).buffer;
+  let receivedModel;
+  const session = {
+    inputNames: ["images"],
+    outputNames: ["output"],
+    async release() {},
+  };
+  const ort = {
+    Tensor: class {},
+    InferenceSession: {
+      async create(model, options) {
+        receivedModel = model;
+        assert.deepEqual(options.executionProviders, ["wasm"]);
+        return session;
+      },
+    },
+  };
+  const detector = new RadiatorOnnxDetector({
+    ort,
+    modelData: modelBytes,
+    confidenceThreshold: 0.4,
+  });
+  await detector.load();
+  assert.equal(receivedModel, modelBytes);
+  assert.equal(detector.modelData, null);
+  await detector.dispose();
+});
+
