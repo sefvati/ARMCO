@@ -82,6 +82,7 @@ test("install precaches all declared PWA launcher icons including Android PNG", 
     "./icons/radiator-192.png",
     "./icons/radiator-512.svg",
     "./icons/radiator-maskable.svg",
+    "./assets/automotive-radiator.webp",
   ]) {
     const response = await cache.match(icon);
     assert.ok(response, `missing precached launcher icon: ${icon}`);
