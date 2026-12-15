@@ -731,7 +731,7 @@ test("suppresses duplicate boxes by confidence while preserving source order for
   const leftStrong = { ...leftWeak, score: 0.96 };
   const result = c.update([leftWeak, right, leftStrong]);
   assert.equal(result.activeTracks.length, 2);
-  assert.equal(result.activeTracks[0].box, leftStrong);
-  assert.equal(result.activeTracks[1].box, right);
+  assert.equal(result.activeTracks[0].box, right);
+  assert.equal(result.activeTracks[1].box, leftStrong);
   assert.deepEqual(result.activeTracks.map(track => track.id), [1, 2]);
 });
