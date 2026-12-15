@@ -6,11 +6,20 @@ on:
     paths:
       - "ai/web/**"
       - "app.js"
+      - "index.html"
+      - "style.css"
+      - "manifest.webmanifest"
+      - "icons/**"
       - "sw.js"
       - ".github/workflows/ai-web-tests.yml"
   pull_request:
     paths:
       - "ai/web/**"
+      - "app.js"
+      - "index.html"
+      - "style.css"
+      - "manifest.webmanifest"
+      - "icons/**"
       - "sw.js"
       - ".github/workflows/ai-web-tests.yml"
 
