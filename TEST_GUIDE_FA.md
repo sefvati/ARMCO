@@ -1,7 +1,7 @@
-# راهنمای آزمایش نسخهٔ اولیه رادیاتور شمار
+# راهنمای نصب و آزمایش ARMCO
 
-نسخهٔ آزمایشی وب:
-https://sefvati.github.io/radiator-counter/
+نسخهٔ آنلاین ARMCO:
+https://sefvati.github.io/ARMCO/
 
 ## نصب روی Xiaomi Redmi Note 13
 1. گوشی را به اینترنت وصل کنید و لینک بالا را در Chrome باز کنید.
