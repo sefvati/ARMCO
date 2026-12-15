@@ -20,6 +20,17 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate application and PWA
+        run: |
+          node --check app.js
+          node --test ai/web/radiator-inference.test.mjs
+          node --test ai/web/line-counter.test.mjs
+          node --test ai/web/service-worker.test.mjs
+          node --test ai/web/pwa-manifest.test.mjs
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Prepare site artifact
