@@ -16,7 +16,7 @@ test("quotes commas, quotes and line breaks", () => {
 
 test("neutralizes spreadsheet formula prefixes", () => {
   for (const value of ["=1+1", "+SUM(A1:A2)", "-2+3", "@SUM(A1)", "  =1+1", "\t@cmd"]) {
-    assert.equal(csvCell(value).startsWith('"\'"), true, value);
+    assert.equal(csvCell(value).startsWith("\"'"), true, value);
   }
 });
 
