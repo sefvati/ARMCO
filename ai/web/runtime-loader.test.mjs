@@ -19,3 +19,11 @@ test("pins ONNX Runtime Web and its WASM assets to the same stable release", () 
     "floating CDN URLs can silently change runtime and WASM compatibility",
   );
 });
+
+test("does not start camera inference while the document is hidden", () => {
+  assert.match(
+    app,
+    /async function startAiLoop\(\)\{const video=\$\("video"\);if\(document\.hidden\|\|!aiDetector/,
+    "AI loop startup must check visibility before creating a tracker or running inference",
+  );
+});
