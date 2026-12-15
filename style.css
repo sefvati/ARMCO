@@ -434,3 +434,31 @@ button.danger:before{border-color:#ffd0d0;background:linear-gradient(145deg,#ffe
  .scene-label{display:none}
 }
 @media(prefers-reduced-motion:reduce){.automotive-radiator{animation:none}}
+
+
+/* ARMCO 3D product hero — enlarged, high-contrast dimensional heater-core assembly */
+.dashboard-hero{grid-template-columns:.9fr 1.1fr;min-height:360px;padding:30px 34px 58px}
+.hero-visual{min-height:330px;perspective:1250px;transform:translateZ(0)}
+.scene-grid{opacity:.34;background-size:18px 18px;transform:rotateX(63deg) rotateZ(-24deg) scale(1.45)}
+.scene-orbit{width:330px;height:155px;border-width:2px;box-shadow:0 0 30px #40d9c433,inset 0 0 18px #40d9c411}
+.orbit-two{width:280px;height:128px;border-color:#f1c47b66}
+.automotive-radiator{width:370px;height:220px;transform:scale(1.02) rotateX(14deg) rotateY(-29deg) rotateZ(-5deg);filter:drop-shadow(24px 32px 18px #000b);animation:radiator-float 5.5s ease-in-out infinite}
+.car-rad-core{left:64px;right:61px;top:24px;height:169px;border:5px solid #aebfc0;border-radius:7px;background:linear-gradient(100deg,#172b35 0%,#dce4e1 7%,#63777c 15%,#dce4e1 50%,#566b70 87%,#172b35 100%);box-shadow:inset 0 0 0 4px #f4ffff55,7px 10px 0 #344b53,13px 17px 0 #152c37,19px 22px 0 #071720}
+.car-rad-tubes{inset:7px 9px;background:repeating-linear-gradient(90deg,#4a6067 0 2px,#e6eeea 2px 4px,#839497 4px 5px,#263c45 5px 6px);opacity:1}
+.car-rad-fins{inset:5px;background:repeating-linear-gradient(0deg,transparent 0 3px,#263d45 3px 4px,#f0f5ef 4px 5px,#8d9fa0 5px 6px);opacity:.88}
+.car-rad-tank{top:15px;width:69px;height:190px;border:3px solid #788d91;border-radius:12px 7px 8px 12px;background:linear-gradient(90deg,#101d24,#526a70 18%,#d2dcda 43%,#657b7f 62%,#263d46 84%,#101e25);box-shadow:inset 0 0 0 3px #f3ffff38,6px 8px 0 #0c202a,11px 13px 0 #06151d}
+.tank-left{left:5px}.tank-right{right:4px}
+.car-rad-neck{width:39px;height:25px;border:3px solid #a7b6b5;border-radius:6px;background:linear-gradient(180deg,#f1f5ee,#819397 55%,#172b34);box-shadow:inset 0 3px 4px #fff,0 5px 8px #0009}
+.neck-top{top:1px;left:45px}.neck-bottom{right:43px;bottom:0}
+.car-rad-cap{top:-10px;left:51px;width:31px;height:12px;border:2px solid #f5df9d;border-radius:4px;background:linear-gradient(180deg,#fff5c8,#bd8d3c 55%,#63431d);box-shadow:0 3px 7px #000a}
+.car-rad-bracket{top:79px;width:19px;height:49px;border:3px solid #d5dfda;border-radius:4px;background:linear-gradient(90deg,#34474d,#edf3e9 45%,#53656a);box-shadow:0 4px 7px #0009}
+.bracket-left{left:0}.bracket-right{right:0}
+.car-rad-depth{inset:17px 14px -5px 22px;border:2px solid #e6f4f066;transform:translateZ(-14px)}
+.scene-platform{bottom:9px;width:360px;height:96px;border:2px solid #70e9df;border-radius:19px;background:linear-gradient(145deg,#347e83,#0b3543 60%,#061d2a);box-shadow:inset 0 4px 9px #c4fff088,0 22px 34px #000b,0 0 35px #35cdbb44}
+.scene-platform:after{inset:12px;border:1px dashed #a4fff088}
+.scene-node{width:12px;height:12px;box-shadow:0 0 0 7px #55ead522,0 0 24px #55ead5}
+.hero-signature{right:34px;bottom:17px}
+@keyframes radiator-float{0%,100%{transform:scale(1.02) translateY(0) rotateX(14deg) rotateY(-29deg) rotateZ(-5deg)}50%{transform:scale(1.02) translateY(-11px) rotateX(17deg) rotateY(-23deg) rotateZ(-3deg)}}
+@media(max-width:760px){.dashboard-hero{grid-template-columns:1fr;min-height:0;padding:22px 20px 58px}.hero-visual{min-height:290px}.automotive-radiator{transform:scale(.88) rotateX(14deg) rotateY(-29deg) rotateZ(-5deg)}.scene-platform{width:300px;height:78px}}
+@media(max-width:480px){.dashboard-hero{padding:18px 14px 54px}.hero-visual{min-height:250px;perspective:900px}.automotive-radiator{transform:scale(.72) rotateX(14deg) rotateY(-29deg) rotateZ(-5deg)}.scene-platform{width:245px;height:64px}.hero-signature{right:15px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){.automotive-radiator{animation:none}}
