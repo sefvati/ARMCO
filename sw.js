@@ -1,8 +1,8 @@
-const C="radiator-counter-v29";
+const C="armco-v1";
 const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./icons/radiator-192.svg","./icons/radiator-512.svg","./icons/radiator-maskable.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 self.addEventListener("install",event=>{event.waitUntil(caches.open(C).then(cache=>cache.addAll(F)).then(()=>self.skipWaiting()));});
-self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("radiator-counter-")&&key!==C).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
+self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith("radiator-counter-")||key.startsWith("armco-"))&&key!==C).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
 self.addEventListener("fetch",event=>{
  const request=event.request;if(request.method!=="GET")return;const url=new URL(request.url);
  if(url.hostname===CDN_HOST){event.respondWith((async()=>{const cache=await caches.open(C);const cached=await cache.match(request);if(cached)return cached;try{const response=await fetch(request);if(response.ok&&response.type!=="opaque"){try{await cache.put(request,response.clone());}catch(_){}}return response;}catch(error){const fallback=await cache.match(request);if(fallback)return fallback;throw error;}})());return;}
