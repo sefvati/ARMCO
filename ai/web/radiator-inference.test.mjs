@@ -480,3 +480,55 @@ test("loads a fetched binary model without issuing a second URL request", async 
   await detector.dispose();
 });
 
+
+test("disposes input and output tensors after successful and failed inference", async () => {
+  const { RadiatorOnnxDetector } = await import(
+    `data:text/javascript;base64,${Buffer.from(moduleSource).toString("base64")}`
+  );
+  const originalDocument = globalThis.document;
+  globalThis.document = {
+    createElement() {
+      return {
+        width: 0,
+        height: 0,
+        getContext() {
+          return { fillRect() {}, drawImage() {}, getImageData(_x, _y, width, height) {
+            return { data: new Uint8ClampedArray(width * height * 4) };
+          } };
+        },
+      };
+    },
+  };
+  let inputDisposed = 0;
+  let outputDisposed = 0;
+  let runs = 0;
+  const session = {
+    inputNames: ["images"],
+    outputNames: ["output"],
+    async run() {
+      runs++;
+      return { output: {
+        data: new Float32Array([1, 1, 5, 5, 0.9, 0]),
+        dims: runs === 1 ? [1, 1, 6] : [1, 1, 5],
+        dispose() { outputDisposed++; },
+      } };
+    },
+    async release() {},
+  };
+  const ort = {
+    Tensor: class { constructor() {} dispose() { inputDisposed++; } },
+    InferenceSession: { async create() { return session; } },
+  };
+  try {
+    const detector = new RadiatorOnnxDetector({ ort, modelUrl: "mock:model", inputSize: 32 });
+    await detector.load();
+    assert.equal((await detector.detect({ videoWidth: 8, videoHeight: 8 })).length, 1);
+    await assert.rejects(detector.detect({ videoWidth: 8, videoHeight: 8 }), /last dimension must be 6/);
+    assert.equal(inputDisposed, 2, "input tensors must be disposed after every run");
+    assert.equal(outputDisposed, 2, "output tensors must be disposed even when validation fails");
+    await detector.dispose();
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+  }
+});
