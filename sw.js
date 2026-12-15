@@ -1,5 +1,5 @@
-const C="armco-v4";
-const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./icons/radiator-192.svg","./icons/radiator-192.png","./icons/radiator-512.svg","./icons/radiator-maskable.svg","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
+const C="armco-v5";
+const F=["./","./index.html","./style.css","./app.js","./manifest.webmanifest","./icons/radiator.svg","./icons/radiator-192.svg","./icons/radiator-192.png","./icons/radiator-512.svg","./icons/radiator-maskable.svg","./assets/automotive-radiator.webp","./ai/web/radiator-inference.js","./ai/web/line-counter.js"];
 const CDN_HOST="cdn.jsdelivr.net";
 self.addEventListener("install",event=>{event.waitUntil(caches.open(C).then(cache=>cache.addAll(F)).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>(key.startsWith("radiator-counter-")||key.startsWith("armco-"))&&key!==C).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});

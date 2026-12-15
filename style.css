@@ -401,3 +401,7 @@ button.danger:before{border-color:#ffd0d0;background:linear-gradient(145deg,#ffe
 .records-empty p{max-width:380px;margin:6px auto 0;color:#8daab4;font-size:11px}
 #clearRecords{margin-top:17px}
 @media(max-width:520px){.report-panel{padding:16px}.report-toolbar h2{font-size:16px}.report-mark{width:44px;height:44px;flex-basis:44px}.records-overview{gap:8px}.record-stat{min-height:94px;padding:12px 10px}.record-stat span{font-size:10px}.report-list-head button{min-width:112px;padding-inline:9px}}
+
+/* Photographic automotive radiator hero */
+.hero-radiator-photo{position:relative;z-index:2;display:block;width:min(94%,430px);height:auto;max-height:220px;object-fit:cover;object-position:center;border:1px solid #b7d5d455;border-radius:12px;box-shadow:0 18px 34px #0009,0 0 24px #4bd8ca22;transform:perspective(900px) rotateY(-5deg);}
+@media(max-width:600px){.hero-radiator-photo{width:min(96%,360px);max-height:190px;transform:none}.hero-visual{min-height:205px}}
