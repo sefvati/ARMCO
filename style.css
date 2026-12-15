@@ -413,3 +413,24 @@ button.danger:before{border-color:#ffd0d0;background:linear-gradient(145deg,#ffe
 .hero-signature{gap:5px}
 .hero-signature span:first-child{font-size:11px;letter-spacing:0}
 @media(max-width:600px){.hero-radiator-photo{width:min(100%,390px);max-height:215px;transform:none}.hero-visual{min-height:225px}}
+
+/* Active dimensional product stage — real CSS 3D geometry, not a flat photo */
+.hero-visual{min-height:300px;overflow:visible;perspective:1050px}
+.automotive-radiator{width:310px;height:176px;transform:scale(1.08) rotateX(12deg) rotateY(-27deg) rotateZ(-4deg);transform-style:preserve-3d;filter:drop-shadow(20px 26px 15px #000a);animation:radiator-float 6s ease-in-out infinite}
+.car-rad-core{left:52px;right:52px;top:20px;height:132px;border-width:4px;box-shadow:inset 0 0 0 3px #eaf8f022,7px 9px 0 #233942,13px 15px 0 #102832,18px 19px 0 #071922}
+.car-rad-tank{top:12px;width:55px;height:150px;box-shadow:inset 0 0 0 2px #c5d0ce33,5px 7px 0 #0c202a,9px 10px 0 #06151d}
+.car-rad-neck{width:32px;height:20px}
+.neck-top{left:34px}.neck-bottom{right:32px}
+.car-rad-cap{left:39px;width:25px;height:10px}
+.car-rad-bracket{top:61px;height:40px;width:16px}
+.scene-platform{bottom:15px;width:310px;height:88px;border-radius:16px;box-shadow:inset 0 3px 7px #a4fff066,0 19px 27px #0009,0 0 28px #35cdbb26}
+.scene-label{font-size:8px;letter-spacing:1.1px}
+.hero-visual:after{z-index:0;bottom:7%;height:28px;opacity:.34}
+@keyframes radiator-float{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -9px;rotate:1deg}}
+@media(max-width:600px){
+ .hero-visual{min-height:240px;perspective:800px}
+ .automotive-radiator{transform:scale(.88) rotateX(12deg) rotateY(-27deg) rotateZ(-4deg)}
+ .scene-platform{width:260px;height:70px;bottom:9px}
+ .scene-label{display:none}
+}
+@media(prefers-reduced-motion:reduce){.automotive-radiator{animation:none}}
