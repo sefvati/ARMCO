@@ -1,20 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs>
  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102638"/><stop offset=".55" stop-color="#14505b"/><stop offset="1" stop-color="#071923"/></linearGradient>
- <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".42" stop-color="#b9d5dc"/><stop offset="1" stop-color="#527987"/></linearGradient>
+ <linearGradient id="alloy" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8ffff"/><stop offset=".35" stop-color="#aebfc2"/><stop offset=".7" stop-color="#526a72"/><stop offset="1" stop-color="#d5e0dc"/></linearGradient>
+ <linearGradient id="tank" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#09151c"/><stop offset=".45" stop-color="#536970"/><stop offset=".7" stop-color="#172b34"/><stop offset="1" stop-color="#07151d"/></linearGradient>
  <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8effe9"/><stop offset="1" stop-color="#13a99f"/></linearGradient>
  <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="10"/><feComponentTransfer><feFuncA type="linear" slope=".45"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="512" height="512" rx="104" fill="url(#bg)"/>
 <circle cx="256" cy="225" r="172" fill="#4be0cc" opacity=".06"/>
 <g filter="url(#shadow)">
- <rect x="76" y="95" width="360" height="260" rx="38" fill="#061923" stroke="url(#edge)" stroke-width="12"/>
- <g fill="url(#metal)" stroke="#e9fbff" stroke-width="4">
-  <rect x="105" y="124" width="42" height="200" rx="16"/><rect x="157" y="124" width="42" height="200" rx="16"/>
-  <rect x="209" y="124" width="42" height="200" rx="16"/><rect x="261" y="124" width="42" height="200" rx="16"/>
-  <rect x="313" y="124" width="42" height="200" rx="16"/><rect x="365" y="124" width="42" height="200" rx="16"/>
- </g>
- <path d="M88 373h336" stroke="#19c9b5" stroke-width="17" stroke-linecap="round"/>
+ <path d="M92 154h328v218H92z" fill="#071923" stroke="url(#edge)" stroke-width="8" rx="20"/>
+ <rect x="105" y="165" width="52" height="194" rx="12" fill="url(#tank)" stroke="#9eafb0" stroke-width="4"/>
+ <rect x="355" y="165" width="52" height="194" rx="12" fill="url(#tank)" stroke="#9eafb0" stroke-width="4"/>
+ <rect x="160" y="170" width="192" height="184" rx="5" fill="#263e48" stroke="#d8e3df" stroke-width="3"/>
+ <path d="M166 178h180v166H166z" fill="url(#alloy)"/>
+ <path d="M169 180v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162m7-162v162" stroke="#435c65" stroke-width="2" opacity=".8"/>
+ <path d="M164 184h184M164 340h184" stroke="#effff9" stroke-width="5" opacity=".8"/>
+ <path d="M115 154v-23q0-12 12-12h25v28M371 154v-21q0-12 12-12h18v27" fill="none" stroke="url(#alloy)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M123 375h266" stroke="#19c9b5" stroke-width="12" stroke-linecap="round"/>
+ <path d="M83 210h17v64H83m329-64h17v64h-17" fill="none" stroke="url(#alloy)" stroke-width="9" stroke-linecap="round"/>
 </g>
 <text x="256" y="452" text-anchor="middle" fill="#eafffb" font-family="Arial,sans-serif" font-size="52" font-weight="900" letter-spacing="8">ARMCO</text>
 </svg>
