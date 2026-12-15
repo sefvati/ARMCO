@@ -52,7 +52,7 @@ test("navigation uses network and updates cached app shell", async () => {
   const worker = createWorker(async () => new Response("fresh app shell"));
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/app/" });
   assert.equal(await response.text(), "fresh app shell");
-  const cache = await worker.caches.open("armco-v3");
+  const cache = await worker.caches.open("armco-v4");
   assert.equal(await (await cache.match("https://example.test/app/")).text(), "fresh app shell");
 });
 
@@ -72,13 +72,14 @@ test("same-origin static assets are served cache-first", async () => {
   assert.equal(networkCalls, 0);
 });
 
-test("install precaches all declared PWA launcher icons", async () => {
+test("install precaches all declared PWA launcher icons including Android PNG", async () => {
   const worker = createWorker();
   await install(worker);
-  const cache = await worker.caches.open("armco-v3");
+  const cache = await worker.caches.open("armco-v4");
   for (const icon of [
     "./icons/radiator.svg",
     "./icons/radiator-192.svg",
+    "./icons/radiator-192.png",
     "./icons/radiator-512.svg",
     "./icons/radiator-maskable.svg",
   ]) {
@@ -86,7 +87,6 @@ test("install precaches all declared PWA launcher icons", async () => {
     assert.ok(response, `missing precached launcher icon: ${icon}`);
   }
 });
-
 
 test("trained ONNX model is cached after download and available offline", async () => {
   let online = true;
@@ -101,7 +101,6 @@ test("trained ONNX model is cached after download and available offline", async 
   const second = await request(worker, { method: "GET", mode: "cors", url });
   assert.equal(await second.text(), "trained-model-bytes");
 });
-
 
 test("model download remains usable when browser cache storage is full", async () => {
   const worker = createWorker(async () => new Response("model-from-network"), { failPut: true });
