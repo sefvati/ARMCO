@@ -94,12 +94,13 @@ export function decodeYolo26(output, options = {}) {
 }
 
 export class RadiatorOnnxDetector {
-  constructor({ ort, modelUrl, confidenceThreshold = 0.35, inputSize = 640 }) {
+  constructor({ ort, modelUrl, modelData = null, confidenceThreshold = 0.35, inputSize = 640 }) {
     if (!ort?.InferenceSession || !ort?.Tensor) {
       throw new TypeError("Pass ONNX Runtime Web as the ort dependency.");
     }
-    if (typeof modelUrl !== "string" || !modelUrl.trim()) {
-      throw new TypeError("modelUrl must be a non-empty string.");
+    if ((!modelData && (typeof modelUrl !== "string" || !modelUrl.trim()))
+      || (modelData && !(modelData instanceof ArrayBuffer) && !ArrayBuffer.isView(modelData))) {
+      throw new TypeError("Pass a non-empty modelUrl or binary modelData (ArrayBuffer/TypedArray).");
     }
     if (!Number.isFinite(confidenceThreshold) || confidenceThreshold < 0 || confidenceThreshold > 1) {
       throw new TypeError("confidenceThreshold must be between 0 and 1.");
@@ -109,6 +110,7 @@ export class RadiatorOnnxDetector {
     }
     this.ort = ort;
     this.modelUrl = modelUrl;
+    this.modelData = modelData;
     this.confidenceThreshold = confidenceThreshold;
     this.inputSize = inputSize;
     this.session = null;
@@ -126,11 +128,12 @@ export class RadiatorOnnxDetector {
     let lastError;
     for (const provider of providers) {
       try {
-        this.session = await this.ort.InferenceSession.create(this.modelUrl, {
+        this.session = await this.ort.InferenceSession.create(this.modelData || this.modelUrl, {
           executionProviders: [provider],
           graphOptimizationLevel: "all",
         });
         this.executionProvider = provider;
+        this.modelData = null;
         break;
       } catch (error) {
         lastError = error;
