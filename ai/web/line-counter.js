@@ -200,22 +200,35 @@ export class RadiatorLineCounter {
       throw new TypeError("detections must be an array.");
     }
     this.frameIndex += 1;
-    const valid = detections
-      .filter(d => d && Number.isFinite(d.x) && Number.isFinite(d.y)
-        && Number.isFinite(d.width) && Number.isFinite(d.height)
-        && d.width > 0 && d.height > 0
-        && Number.isFinite(d.x + d.width) && Number.isFinite(d.y + d.height)
-        && Number.isFinite(d.width * d.height)
-        && Number.isFinite(d.score) && d.score >= this.minConfidence && d.score <= 1)
-      .map(d => ({ detection: d, center: centerOf(d) }))
-      // Collapse only near-identical boxes (IoU > 0.98). This protects against
-      // duplicate model outputs without suppressing genuinely overlapping parts.
-      .filter((item, index, all) => !all.some((other, otherIndex) =>
-        otherIndex !== index
-        && intersectionOverUnion(item.detection, other.detection) > 0.98
-        && (other.detection.score > item.detection.score
-          || (other.detection.score === item.detection.score && otherIndex < index))
-      ));
+    // Validate once, then consider high-confidence boxes first. This preserves
+    // the previous strongest-box-wins rule while avoiding repeated comparisons
+    // against weaker duplicates in dense detector output. Restore source order
+    // afterwards so first-seen track IDs remain deterministic.
+    const candidates = [];
+    for (let index = 0; index < detections.length; index++) {
+      const d = detections[index];
+      if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.y)
+        || !Number.isFinite(d.width) || !Number.isFinite(d.height)
+        || d.width <= 0 || d.height <= 0
+        || !Number.isFinite(d.x + d.width) || !Number.isFinite(d.y + d.height)
+        || !Number.isFinite(d.width * d.height)
+        || !Number.isFinite(d.score) || d.score < this.minConfidence || d.score > 1) continue;
+      candidates.push({ detection: d, center: centerOf(d), sourceIndex: index });
+    }
+    const ranked = candidates.slice().sort((a, b) =>
+      b.detection.score - a.detection.score || a.sourceIndex - b.sourceIndex);
+    const kept = [];
+    for (const candidate of ranked) {
+      let duplicate = false;
+      for (const stronger of kept) {
+        if (intersectionOverUnion(candidate.detection, stronger.detection) > 0.98) {
+          duplicate = true;
+          break;
+        }
+      }
+      if (!duplicate) kept.push(candidate);
+    }
+    const valid = kept.sort((a, b) => a.sourceIndex - b.sourceIndex);
 
     // Solve the whole frame assignment together. Dummy columns let a track
     // remain unmatched instead of stealing a detection from a better global match.
