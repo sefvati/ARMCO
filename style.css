@@ -405,3 +405,11 @@ button.danger:before{border-color:#ffd0d0;background:linear-gradient(145deg,#ffe
 /* Photographic automotive radiator hero */
 .hero-radiator-photo{position:relative;z-index:2;display:block;width:min(94%,430px);height:auto;max-height:220px;object-fit:cover;object-position:center;border:1px solid #b7d5d455;border-radius:12px;box-shadow:0 18px 34px #0009,0 0 24px #4bd8ca22;transform:perspective(900px) rotateY(-5deg);}
 @media(max-width:600px){.hero-radiator-photo{width:min(96%,360px);max-height:190px;transform:none}.hero-visual{min-height:205px}}
+
+/* Refined hero product presentation */
+.hero-radiator-photo{width:min(96%,510px);max-height:270px;object-fit:contain;filter:drop-shadow(0 22px 24px #0009) drop-shadow(0 0 18px #42d9d044);border:0;border-radius:0;background:transparent;box-shadow:none;transform:perspective(1100px) rotateY(-9deg) rotateX(2deg);}
+.hero-visual{isolation:isolate;overflow:hidden;}
+.hero-visual:after{content:"";position:absolute;z-index:1;inset:auto 12% 9% 12%;height:22px;border-radius:50%;background:#55d9e8;filter:blur(24px);opacity:.2;}
+.hero-signature{gap:5px}
+.hero-signature span:first-child{font-size:11px;letter-spacing:0}
+@media(max-width:600px){.hero-radiator-photo{width:min(100%,390px);max-height:215px;transform:none}.hero-visual{min-height:225px}}
