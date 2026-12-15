@@ -201,7 +201,9 @@ export class RadiatorOnnxDetector {
     }
 
     const tensor = new this.ort.Tensor("float32", input, [1, 3, size, size]);
-    const results = await this.session.run({ [this.inputName]: tensor });
+    let results;
+    try {
+      results = await this.session.run({ [this.inputName]: tensor });
     const output = results[this.outputName];
     if (!output?.data) throw new Error("Expected ONNX output tensor was not returned.");
     if (!ArrayBuffer.isView(output.data)) throw new Error("ONNX output data must be a typed numeric array.");
@@ -225,17 +227,28 @@ export class RadiatorOnnxDetector {
       }
     }
 
-    return decodeYolo26(output.data, {
-      inputWidth: size,
-      inputHeight: size,
-      originalWidth,
-      originalHeight,
-      scale,
-      padX,
-      padY,
-      confidenceThreshold: this.confidenceThreshold,
-      classId: 0,
-    });
+      return decodeYolo26(output.data, {
+        inputWidth: size,
+        inputHeight: size,
+        originalWidth,
+        originalHeight,
+        scale,
+        padX,
+        padY,
+        confidenceThreshold: this.confidenceThreshold,
+        classId: 0,
+      });
+    } finally {
+      // ONNX Runtime tensors can own GPU resources; release them on every path.
+      const tensors = new Set([tensor, ...Object.values(results || {})]);
+      for (const value of tensors) {
+        try {
+          if (typeof value?.dispose === "function") value.dispose();
+        } catch (_) {
+          // Cleanup must not hide the inference or decoding error.
+        }
+      }
+    }
   }
 
   async dispose() {
