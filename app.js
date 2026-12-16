@@ -6,7 +6,7 @@ let countCameraRequest=0, dataCameraRequest=0;
 function normalizeRecords(value){
  if(!Array.isArray(value))return[];
  return value.filter(r=>r&&typeof r==="object"&&!Array.isArray(r)&&Number.isFinite(Number(r.count))&&Number(r.count)>=0)
-  .map(r=>({op:String(r.op??"عملیات ثبت‌شده"),count:Number(r.count),date:String(r.date??"تاریخ نامشخص"),memo:String(r.memo??"")}));
+  .map(r=>({op:String(r.op??"عملیات ثبت‌شده"),productFamily:["unspecified","heater-405","heater-pride","other"].includes(r.productFamily)?r.productFamily:"unspecified",count:Number(r.count),date:String(r.date??"تاریخ نامشخص"),memo:String(r.memo??"")}));
 }
 function loadRecords(){try{return normalizeRecords(JSON.parse(localStorage.getItem("rc_records")||"[]"));}catch(_){return[];}}
 let records=loadRecords();
@@ -47,7 +47,7 @@ function renderRecords(){
  $("recordTotal").textContent=format(total);
  $("recordAverage").textContent=format(valid.length?Math.round(total/valid.length):0);
  $("records").innerHTML=records.length?records.slice().reverse().map(r=>`<article class="record">
-  <div class="record-main"><b>${escapeHtml(r.op||"عملیات ثبت‌شده")}</b><strong>${format(Number(r.count)||0)} <small>عدد</small></strong></div>
+  <div class="record-main"><b>${escapeHtml(r.op||"عملیات ثبت‌شده")} · ${({ "heater-405":"Heater 405","heater-pride":"Heater Pride",other:"سایر محصولات",unspecified:"بدون دسته‌بندی" })[r.productFamily]||"بدون دسته‌بندی"}</b><strong>${format(Number(r.count)||0)} <small>عدد</small></strong></div>
   <div class="record-meta"><time>${escapeHtml(r.date||"تاریخ نامشخص")}</time>${r.memo?`<span>${escapeHtml(r.memo)}</span>`:""}</div>
  </article>`).join(""):'<div class="records-empty"><span aria-hidden="true">▤</span><b>هنوز گزارشی ثبت نشده است</b><p>پس از ذخیرهٔ هر عملیات، خلاصه و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>';
 }
@@ -101,7 +101,7 @@ $("startCamera").onclick=()=>start("count");$("stopCamera").onclick=()=>stop("co
 $("plus").onclick=()=>{count++;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("minus").onclick=()=>{count=Math.max(0,count-1);if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("reset").onclick=()=>{if(confirm("شمارش جاری صفر شود؟")){count=0;aiCountBase=0;if(aiTracker)aiTracker.reset();renderCount();}};$("applyAdjust").onclick=()=>{let n=parseInt($("adjust").value,10);if(Number.isInteger(n)&&n>=0){count=n;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();}};
 $("saveRecord").onclick=()=>{
  if(!count){alert("ابتدا تعداد را وارد کنید.");return;}
- const record={op:$("operation").value,count,date:new Date().toLocaleString("fa-IR"),memo:$("memo").value.trim()};
+ const record={op:$("operation").value,productFamily:$("productFamily")?.value||"unspecified",count,date:new Date().toLocaleString("fa-IR"),memo:$("memo").value.trim()};
  const nextRecords=[...records,record];
  try{
   localStorage.setItem("rc_records",JSON.stringify(nextRecords));
