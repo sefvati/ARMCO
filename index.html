@@ -100,6 +100,11 @@
  <div class="record-stat"><span>میانگین هر گزارش</span><strong id="recordAverage">۰</strong></div>
 </div>
 <div class="family-summary" id="recordFamilySummary" aria-label="مجموع تولید به تفکیک خانواده محصول"></div>
+<div class="report-filters" aria-label="فیلتر سوابق تولید">
+ <label>خانواده محصول<select id="recordFamilyFilter"><option value="all">همه محصولات</option><option value="heater-405">Heater 405</option><option value="heater-pride">Heater Pride</option><option value="other">سایر محصولات</option><option value="unspecified">بدون دسته‌بندی</option></select></label>
+ <label>عملیات<select id="recordOperationFilter"><option value="all">همه عملیات</option></select></label>
+ <button id="clearRecordFilters" class="secondary" type="button">حذف فیلترها</button>
+</div>
 <div class="section-head report-list-head"><div><h2>سوابق عملیات</h2></div><div class="report-actions"><button id="exportCsv" class="secondary">خروجی CSV</button><button id="createBackup" class="secondary">پشتیبان‌گیری کامل</button><button id="restoreBackup" class="secondary">بازیابی پشتیبان</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div></div>
 <div id="records" class="records">هنوز گزارشی ذخیره نشده است.</div>
 <button id="clearRecords" class="danger full">پاک کردن سوابق</button>
