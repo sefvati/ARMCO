@@ -1,10 +1,11 @@
-"""Unit tests for early YOLO validation argument checks."""
+"""Unit tests for YOLO validation guards and deployment metrics gate."""
 
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
-from ai.validate_yolo import validate_options
+from ai.validate_yolo import validate_options, validate_metrics
 
 
 class ValidateOptionsTests(unittest.TestCase):
@@ -37,6 +38,36 @@ class ValidateOptionsTests(unittest.TestCase):
     def test_rejects_non_positive_batch(self):
         with self.assertRaises(SystemExit):
             validate_options(self.model, self.data, 640, 0)
+
+    def test_rejects_out_of_range_threshold(self):
+        with self.assertRaises(SystemExit):
+            validate_options(self.model, self.data, 640, 8, min_map50=1.1)
+
+
+class ValidationMetricsTests(unittest.TestCase):
+    def metrics(self, **overrides):
+        values = {"mp": 0.9, "mr": 0.85, "map50": 0.82, "map": 0.61}
+        values.update(overrides)
+        return SimpleNamespace(**values)
+
+    def test_accepts_metrics_above_gate(self):
+        self.assertEqual(validate_metrics(self.metrics())["map50"], 0.82)
+
+    def test_rejects_missing_metrics(self):
+        with self.assertRaisesRegex(SystemExit, "no box metrics"):
+            validate_metrics(None)
+
+    def test_rejects_low_recall(self):
+        with self.assertRaisesRegex(SystemExit, "Recall"):
+            validate_metrics(self.metrics(mr=0.5))
+
+    def test_rejects_low_map50(self):
+        with self.assertRaisesRegex(SystemExit, "mAP@0.50"):
+            validate_metrics(self.metrics(map50=0.4))
+
+    def test_rejects_non_finite_metrics(self):
+        with self.assertRaisesRegex(SystemExit, "Invalid validation metric"):
+            validate_metrics(self.metrics(map50=float("nan")))
 
 
 if __name__ == "__main__":
