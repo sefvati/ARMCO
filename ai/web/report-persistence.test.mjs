@@ -17,12 +17,14 @@ test("normalizes persisted reports and discards corrupt entries", () => {
     "invalid",
     { op: "bad", count: -1 },
     { op: "bad", count: "not-a-number" },
-    { op: "bad", count: 4, memo: null }
+    { op: "bad", count: 4, memo: null },
+    { op: "valid-family", productFamily: "heater-pride", count: 8 }
   ]);
-  assert.equal(result.length, 2);
+  assert.equal(result.length, 3);
   assert.deepEqual(JSON.parse(JSON.stringify(result)), [
-    { op: "Heater 405", count: 12, date: "1405/09/25", memo: "شیفت صبح" },
-    { op: "bad", count: 4, date: "تاریخ نامشخص", memo: "" }
+    { op: "Heater 405", productFamily: "unspecified", count: 12, date: "1405/09/25", memo: "شیفت صبح" },
+    { op: "bad", productFamily: "unspecified", count: 4, date: "تاریخ نامشخص", memo: "" },
+    { op: "valid-family", productFamily: "heater-pride", count: 8, date: "تاریخ نامشخص", memo: "" }
   ]);
 });
 
