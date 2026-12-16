@@ -48,3 +48,13 @@ test("CSV export includes the backward-compatible product family column", () => 
   assert.match(handler, /"خانواده محصول"/);
   assert.match(handler, /familyNames\[r\.productFamily\]/);
 });
+
+
+test("report family breakdown is derived from saved records", () => {
+  const start = source.indexOf("function renderRecords()");
+  const end = source.indexOf("\nfunction stop(", start);
+  const renderer = source.slice(start, end);
+  assert.match(renderer, /familyTotals/);
+  assert.match(renderer, /recordFamilySummary/);
+  assert.match(renderer, /familyLabels/);
+});
