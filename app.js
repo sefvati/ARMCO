@@ -46,6 +46,11 @@ function renderRecords(){
  $("recordSessions").textContent=format(valid.length);
  $("recordTotal").textContent=format(total);
  $("recordAverage").textContent=format(valid.length?Math.round(total/valid.length):0);
+ const familyTotals={"heater-405":0,"heater-pride":0,other:0,unspecified:0};
+ for(const record of valid){const family=Object.hasOwn(familyTotals,record.productFamily)?record.productFamily:"unspecified";familyTotals[family]+=Number(record.count);}
+ const familyLabels={"heater-405":"Heater 405","heater-pride":"Heater Pride",other:"سایر محصولات",unspecified:"بدون دسته‌بندی"};
+ const familySummary=$("recordFamilySummary");
+ if(familySummary)familySummary.innerHTML=Object.entries(familyTotals).map(([family,value])=>`<div class="family-stat"><span>${familyLabels[family]}</span><strong>${format(value)}</strong></div>`).join("");
  $("records").innerHTML=records.length?records.slice().reverse().map(r=>`<article class="record">
   <div class="record-main"><b>${escapeHtml(r.op||"عملیات ثبت‌شده")} · ${({ "heater-405":"Heater 405","heater-pride":"Heater Pride",other:"سایر محصولات",unspecified:"بدون دسته‌بندی" })[r.productFamily]||"بدون دسته‌بندی"}</b><strong>${format(Number(r.count)||0)} <small>عدد</small></strong></div>
   <div class="record-meta"><time>${escapeHtml(r.date||"تاریخ نامشخص")}</time>${r.memo?`<span>${escapeHtml(r.memo)}</span>`:""}</div>
