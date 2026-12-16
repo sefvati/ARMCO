@@ -462,3 +462,6 @@ button.danger:before{border-color:#ffd0d0;background:linear-gradient(145deg,#ffe
 @media(max-width:760px){.dashboard-hero{grid-template-columns:1fr;min-height:0;padding:22px 20px 58px}.hero-visual{min-height:290px}.automotive-radiator{transform:scale(.88) rotateX(14deg) rotateY(-29deg) rotateZ(-5deg)}.scene-platform{width:300px;height:78px}}
 @media(max-width:480px){.dashboard-hero{padding:18px 14px 54px}.hero-visual{min-height:250px;perspective:900px}.automotive-radiator{transform:scale(.72) rotateX(14deg) rotateY(-29deg) rotateZ(-5deg)}.scene-platform{width:245px;height:64px}.hero-signature{right:15px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){.automotive-radiator{animation:none}}
+
+/* Production totals grouped by product family. */
+.family-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0 22px}.family-stat{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--border,#dce3eb);border-radius:14px;background:var(--surface,#fff);font-size:.88rem}.family-stat span{color:var(--muted,#667085)}.family-stat strong{font-variant-numeric:tabular-nums;font-size:1.05rem}
