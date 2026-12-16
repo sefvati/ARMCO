@@ -65,7 +65,7 @@ export async function parseBackup(input) {
     throw new Error("این فایل، پشتیبان معتبر ARMCO نیست یا نسخهٔ آن پشتیبانی نمی‌شود.");
   }
   const app = data.app;
-  if (!app || !/^(0|[1-9]\\d*)$/.test(String(app.currentCount)) || !Number.isSafeInteger(Number(app.currentCount))) {
+  if (!app || !/^(0|[1-9]\d*)$/.test(String(app.currentCount)) || !Number.isSafeInteger(Number(app.currentCount))) {
     throw new Error("تعداد جاری در فایل پشتیبان معتبر نیست.");
   }
   let records;
