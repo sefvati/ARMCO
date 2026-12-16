@@ -29,7 +29,7 @@ export async function createBackup({ storage, samples = [], createdAt = new Date
   const images = [];
   let totalBytes = 0;
   for (const sample of samples) {
-    if (!sample || !(sample.blob instanceof Blob)) continue;
+    if (!sample || !(sample.blob instanceof Blob)) throw new Error("یکی از تصاویر آرشیو قابل پشتیبان‌گیری نیست؛ هیچ تصویری حذف نشد.");
     totalBytes += sample.blob.size;
     if (totalBytes > MAX_BACKUP_BYTES) throw new Error("حجم تصاویر برای یک فایل پشتیبان بیش از ۱۰۰ مگابایت است.");
     const bytes = new Uint8Array(await sample.blob.arrayBuffer());
@@ -57,6 +57,9 @@ export async function createBackup({ storage, samples = [], createdAt = new Date
 }
 
 export async function parseBackup(input) {
+  if (typeof input !== "string" && (!input || typeof input.text !== "function")) throw new Error("فایل پشتیبان قابل خواندن نیست.");
+  // Check File/Blob size before reading it into memory to avoid loading oversized files.
+  if (typeof input !== "string" && Number.isFinite(input.size) && input.size > MAX_BACKUP_BYTES) throw new Error("فایل پشتیبان بیش از حد بزرگ است.");
   const text = typeof input === "string" ? input : await input.text();
   if (new Blob([text]).size > MAX_BACKUP_BYTES) throw new Error("فایل پشتیبان بیش از حد بزرگ است.");
   let data;
