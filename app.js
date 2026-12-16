@@ -3,7 +3,12 @@ function loadCurrentCount(){try{const value=Number.parseInt(localStorage.getItem
 let count=loadCurrentCount(), persistedCount=count, countPersistenceWarningShown=false, countStream=null, dataStream=null;
 // Invalidate pending getUserMedia requests whenever a camera is stopped.
 let countCameraRequest=0, dataCameraRequest=0;
-function loadRecords(){try{const value=JSON.parse(localStorage.getItem("rc_records")||"[]");return Array.isArray(value)?value:[];}catch(_){return[];}}
+function normalizeRecords(value){
+ if(!Array.isArray(value))return[];
+ return value.filter(r=>r&&typeof r==="object"&&!Array.isArray(r)&&Number.isFinite(Number(r.count))&&Number(r.count)>=0)
+  .map(r=>({op:String(r.op??"عملیات ثبت‌شده"),count:Number(r.count),date:String(r.date??"تاریخ نامشخص"),memo:String(r.memo??"")}));
+}
+function loadRecords(){try{return normalizeRecords(JSON.parse(localStorage.getItem("rc_records")||"[]"));}catch(_){return[];}}
 let records=loadRecords();
 let samples=[];
 const DB_NAME="RadiatorCounterDB", STORE="samples";
@@ -93,8 +98,29 @@ async function start(which){
 async function photo(video){if(!video?.videoWidth||!video?.videoHeight)throw new Error("تصویر زنده هنوز آماده ثبت نیست.");const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;const ctx=c.getContext("2d");if(!ctx)throw new Error("امکان آماده‌سازی تصویر وجود ندارد.");ctx.drawImage(video,0,0);return new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(new Error("ساخت فایل تصویر ناموفق بود.")),"image/jpeg",.88));}
 $("startCamera").onclick=()=>start("count");$("stopCamera").onclick=()=>stop("count");$("captureCount").onclick=async()=>{if(!countStream)return;const button=$("captureCount");button.disabled=true;try{const blob=await photo($("video"));const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="radiator-capture.jpg";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(error){setAiStatus("ثبت تصویر انجام نشد: "+(error?.message||error),true);}finally{button.disabled=!countStream;}};
 $("plus").onclick=()=>{count++;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("minus").onclick=()=>{count=Math.max(0,count-1);if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("reset").onclick=()=>{if(confirm("شمارش جاری صفر شود؟")){count=0;aiCountBase=0;if(aiTracker)aiTracker.reset();renderCount();}};$("applyAdjust").onclick=()=>{let n=parseInt($("adjust").value,10);if(Number.isInteger(n)&&n>=0){count=n;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();}};
-$("saveRecord").onclick=()=>{if(!count){alert("ابتدا تعداد را وارد کنید.");return;}records.push({op:$("operation").value,count,date:new Date().toLocaleString("fa-IR"),memo:$("memo").value.trim()});try{localStorage.setItem("rc_records",JSON.stringify(records));renderRecords();alert("عملیات ذخیره شد.");}catch(_){renderRecords();alert("گزارش در این نشست ثبت شد، اما ذخیره دائمی مرورگر در دسترس نیست.");}};
-$("clearRecords").onclick=()=>{if(confirm("سوابق پاک شوند؟")){records=[];try{localStorage.removeItem("rc_records");}catch(_){}renderRecords();}};
+$("saveRecord").onclick=()=>{
+ if(!count){alert("ابتدا تعداد را وارد کنید.");return;}
+ const record={op:$("operation").value,count,date:new Date().toLocaleString("fa-IR"),memo:$("memo").value.trim()};
+ const nextRecords=[...records,record];
+ try{
+  localStorage.setItem("rc_records",JSON.stringify(nextRecords));
+  records=nextRecords;
+  renderRecords();
+  alert("عملیات با موفقیت ذخیره شد.");
+ }catch(error){
+  alert("ذخیرهٔ گزارش ناموفق بود؛ فضای ذخیره‌سازی مرورگر در دسترس نیست. گزارش به‌عنوان ذخیره‌شده ثبت نشد.");
+ }
+};
+$("clearRecords").onclick=()=>{
+ if(!confirm("سوابق پاک شوند؟"))return;
+ try{
+  localStorage.removeItem("rc_records");
+  records=[];
+  renderRecords();
+ }catch(error){
+  alert("پاک‌کردن سوابق ناموفق بود؛ اطلاعات فعلی حفظ شدند.");
+ }
+};
 $("exportCsv").onclick=()=>{if(!records.length){alert("گزارشی وجود ندارد.");return;}const rows=[["عملیات","تعداد","تاریخ","یادداشت"],...records.map(r=>[r.op,r.count,r.date,r.memo])];const csv="\uFEFF"+rows.map(x=>x.map(csvCell).join(",")).join("\r\n");download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"gozaresh-radiator.csv");};
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
 $("datasetCamera").onclick=()=>start("data");$("datasetStop").onclick=()=>stop("data");
