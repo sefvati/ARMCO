@@ -61,3 +61,15 @@ test("live AI avoids redundant count DOM writes and throttles metrics updates", 
 test("live tracker bounds archived identities to a mobile-friendly limit", () => {
   assert.match(source, /reidWindowFrames:30,maxLostTracks:60/);
 });
+
+test("production counting uses live video frames and never a saved snapshot", () => {
+  assert.match(source, /aiInferenceTask=aiDetector\.detect\(video\)/);
+  assert.match(source, /aiTracker\.update\(aiLastDetections\)/);
+  assert.match(source, /const nextCount=aiCountBase\+result\.total/);
+  assert.doesNotMatch(source, /captureCount/);
+  assert.doesNotMatch(source, /radiator-capture\.jpg/);
+});
+test("automatic counting is not reported as active when the trained model is missing", () => {
+  assert.match(source, /مدل اختصاصی رادیاتور هنوز منتشر نشده/);
+  assert.match(source, /if\(!response\.ok\)\{setAiStatus\(/);
+});
