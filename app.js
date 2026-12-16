@@ -39,23 +39,34 @@ function renderCount(){
   }
  }
 }
+function getFilteredRecords(){
+ const family=$("recordFamilyFilter")?.value||"all";
+ const operation=$("recordOperationFilter")?.value||"all";
+ return records.filter(record=>(family==="all"||record.productFamily===family)&&(operation==="all"||record.op===operation));
+}
 function renderRecords(){
- const valid=records.filter(r=>Number.isFinite(Number(r.count))&&Number(r.count)>=0);
- const total=valid.reduce((sum,r)=>sum+Number(r.count),0);
  const format=n=>Number(n).toLocaleString("fa-IR");
- $("recordSessions").textContent=format(valid.length);
+ const operationFilter=$("recordOperationFilter");
+ if(operationFilter){
+  const selected=operationFilter.value||"all";
+  const operations=[...new Set(records.map(record=>record.op).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
+  operationFilter.innerHTML='<option value="all">همه عملیات</option>'+operations.map(op=>'<option value="'+escapeHtml(op)+'">'+escapeHtml(op)+'</option>').join("");
+  operationFilter.value=operations.includes(selected)?selected:"all";
+ }
+ const visible=getFilteredRecords();
+ const total=visible.reduce((sum,r)=>sum+Number(r.count),0);
+ $("recordSessions").textContent=format(visible.length);
  $("recordTotal").textContent=format(total);
- $("recordAverage").textContent=format(valid.length?Math.round(total/valid.length):0);
+ $("recordAverage").textContent=format(visible.length?Math.round(total/visible.length):0);
  const familyTotals={"heater-405":0,"heater-pride":0,other:0,unspecified:0};
- for(const record of valid){const family=Object.hasOwn(familyTotals,record.productFamily)?record.productFamily:"unspecified";familyTotals[family]+=Number(record.count);}
+ for(const record of visible){const family=Object.hasOwn(familyTotals,record.productFamily)?record.productFamily:"unspecified";familyTotals[family]+=Number(record.count);}
  const familyLabels={"heater-405":"Heater 405","heater-pride":"Heater Pride",other:"سایر محصولات",unspecified:"بدون دسته‌بندی"};
  const familySummary=$("recordFamilySummary");
- if(familySummary)familySummary.innerHTML=Object.entries(familyTotals).map(([family,value])=>`<div class="family-stat"><span>${familyLabels[family]}</span><strong>${format(value)}</strong></div>`).join("");
- $("records").innerHTML=records.length?records.slice().reverse().map(r=>`<article class="record">
-  <div class="record-main"><b>${escapeHtml(r.op||"عملیات ثبت‌شده")} · ${({ "heater-405":"Heater 405","heater-pride":"Heater Pride",other:"سایر محصولات",unspecified:"بدون دسته‌بندی" })[r.productFamily]||"بدون دسته‌بندی"}</b><strong>${format(Number(r.count)||0)} <small>عدد</small></strong></div>
-  <div class="record-meta"><time>${escapeHtml(r.date||"تاریخ نامشخص")}</time>${r.memo?`<span>${escapeHtml(r.memo)}</span>`:""}</div>
- </article>`).join(""):'<div class="records-empty"><span aria-hidden="true">▤</span><b>هنوز گزارشی ثبت نشده است</b><p>پس از ذخیرهٔ هر عملیات، خلاصه و جزئیات آن در این قسمت نمایش داده می‌شود.</p></div>';
+ if(familySummary)familySummary.innerHTML=Object.entries(familyTotals).map(([family,value])=>'<div class="family-stat"><span>'+familyLabels[family]+'</span><strong>'+format(value)+'</strong></div>').join("");
+ const list=$("records");
+ list.innerHTML=visible.length?visible.slice().reverse().map(r=>'<article class="record"><div class="record-main"><b>'+escapeHtml(r.op||"عملیات ثبت‌شده")+' · '+(familyLabels[r.productFamily]||familyLabels.unspecified)+'</b><strong>'+format(Number(r.count)||0)+' <small>عدد</small></strong></div><div class="record-meta"><time>'+escapeHtml(r.date||"تاریخ نامشخص")+'</time>'+(r.memo?'<span>'+escapeHtml(r.memo)+'</span>':"")+'</div></article>').join(""):'<div class="records-empty"><span aria-hidden="true">▤</span><b>رکوردی با فیلتر انتخاب‌شده پیدا نشد</b><p>فیلتر محصول یا عملیات را تغییر دهید یا فیلترها را پاک کنید.</p></div>';
 }
+
 function stop(which){if(which==="count")countCameraRequest++;else dataCameraRequest++;let s=which==="count"?countStream:dataStream;if(s)s.getTracks().forEach(t=>t.stop());if(which==="count"){countStream=null;$("video").srcObject=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("captureCount").hidden=true;$("stopCamera").disabled=true;$("cameraHint").hidden=false;}else{dataStream=null;$("datasetVideo").srcObject=null;$("datasetCamera").disabled=false;$("addSample").disabled=true;$("datasetStop").disabled=true;$("datasetHint").hidden=false;}}
 async function start(which){
  const isCount=which==="count";
@@ -130,7 +141,11 @@ $("clearRecords").onclick=()=>{
 $("createBackup").onclick=async()=>{try{const [{createBackup},samples]=await Promise.all([import("./ai/web/backup.js"),dbAll()]);const blob=await createBackup({storage:localStorage,samples});download(blob,`ARMCO-backup-${new Date().toISOString().slice(0,10)}.json`);alert(`پشتیبان کامل با ${samples.length.toLocaleString("fa-IR")} تصویر آرشیو ساخته شد.`);}catch(error){alert("ساخت پشتیبان ناموفق بود: "+(error?.message||error));}};
 $("restoreBackup").onclick=()=>$("backupFile").click();
 $("backupFile").onchange=async event=>{const file=event.target.files?.[0];event.target.value="";if(!file)return;if(!confirm("بازیابی، شمارش و گزارش‌های فعلی و تمام تصاویر آرشیو را با اطلاعات فایل جایگزین می‌کند. ادامه می‌دهید؟"))return;let oldSamples;const keys=["rc_current_count","rc_records","rc_ai_line_settings"];const oldValues=Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]));try{const {parseBackup}=await import("./ai/web/backup.js");const restored=await parseBackup(file);oldSamples=await dbAll();await dbReplaceAll(restored.samples);try{localStorage.setItem("rc_current_count",restored.app.currentCount);localStorage.setItem("rc_records",restored.app.records);localStorage.setItem("rc_ai_line_settings",restored.app.lineSettings);}catch(storageError){await dbReplaceAll(oldSamples);for(const key of keys){if(oldValues[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,oldValues[key]);}throw storageError;}count=Number(restored.app.currentCount);persistedCount=count;records=normalizeRecords(JSON.parse(restored.app.records));aiLineSettings=(()=>{const v=JSON.parse(restored.app.lineSettings);return{position:Math.min(90,Math.max(10,Number(v.position)||50)),direction:["both","negative-to-positive","positive-to-negative"].includes(v.direction)?v.direction:"both"};})();renderCount();renderRecords();renderAiLineSettings();await renderSamples();alert(`بازیابی موفق بود: ${restored.samples.length.toLocaleString("fa-IR")} تصویر و ${records.length.toLocaleString("fa-IR")} گزارش بازیابی شد.`);}catch(error){alert("بازیابی انجام نشد: "+(error?.message||error));}};
-$("exportCsv").onclick=()=>{if(!records.length){alert("گزارشی وجود ندارد.");return;}const familyNames={"heater-405":"Heater 405","heater-pride":"Heater Pride",other:"سایر محصولات",unspecified:"بدون دسته‌بندی"};const rows=[["عملیات","خانواده محصول","تعداد","تاریخ","یادداشت"],...records.map(r=>[r.op,familyNames[r.productFamily]||familyNames.unspecified,r.count,r.date,r.memo])];const csv="\uFEFF"+rows.map(x=>x.map(csvCell).join(",")).join("\r\n");download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"gozaresh-radiator.csv");};
+$("exportCsv").onclick=()=>{const visible=getFilteredRecords();if(!visible.length){alert("برای فیلتر انتخاب‌شده گزارشی وجود ندارد.");return;}const familyNames={"heater-405":"Heater 405","heater-pride":"Heater Pride",other:"سایر محصولات",unspecified:"بدون دسته‌بندی"};const rows=[["عملیات","خانواده محصول","تعداد","تاریخ","یادداشت"],...visible.map(r=>[r.op,familyNames[r.productFamily]||familyNames.unspecified,r.count,r.date,r.memo])];const csv="\\uFEFF"+rows.map(x=>x.map(csvCell).join(",")).join("\\r\\n");download(new Blob([csv],{type:"text/csv;charset=utf-8"}),"armco-report-filtered.csv");};
+$("recordFamilyFilter")?.addEventListener("change",renderRecords);
+$("recordOperationFilter")?.addEventListener("change",renderRecords);
+$("clearRecordFilters")?.addEventListener("click",()=>{if($("recordFamilyFilter"))$("recordFamilyFilter").value="all";if($("recordOperationFilter"))$("recordOperationFilter").value="all";renderRecords();});
+
 function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
 $("datasetCamera").onclick=()=>start("data");$("datasetStop").onclick=()=>stop("data");
 $("addSample").onclick=async()=>{if(!dataStream)return;try{const blob=await photo($("datasetVideo"));if(!blob)throw new Error("گرفتن تصویر از دوربین ناموفق بود.");await dbAdd({blob,label:$("sampleType").value,date:new Date().toISOString()});await renderSamples();setDatasetStatus("تصویر با موفقیت به آرشیو اضافه شد.");}catch(error){setDatasetStatus("ذخیرهٔ تصویر انجام نشد: "+(error?.message||error),true);}};
