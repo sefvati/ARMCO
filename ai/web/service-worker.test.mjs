@@ -52,7 +52,7 @@ test("navigation uses network and updates cached app shell", async () => {
   const worker = createWorker(async () => new Response("fresh app shell"));
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/app/" });
   assert.equal(await response.text(), "fresh app shell");
-  const cache = await worker.caches.open("armco-v9");
+  const cache = await worker.caches.open("armco-v10");
   assert.equal(await (await cache.match("https://example.test/app/")).text(), "fresh app shell");
 });
 
@@ -75,7 +75,7 @@ test("same-origin static assets are served cache-first", async () => {
 test("install precaches all declared PWA launcher icons including Android PNG", async () => {
   const worker = createWorker();
   await install(worker);
-  const cache = await worker.caches.open("armco-v9");
+  const cache = await worker.caches.open("armco-v10");
   for (const icon of [
     "./icons/radiator.svg",
     "./icons/radiator-192.svg",
@@ -83,6 +83,7 @@ test("install precaches all declared PWA launcher icons including Android PNG", 
     "./icons/radiator-512.svg",
     "./icons/radiator-maskable.svg",
     "./assets/automotive-radiator.webp",
+    "./ai/web/backup.js",
   ]) {
     const response = await cache.match(icon);
     assert.ok(response, `missing precached launcher icon: ${icon}`);
