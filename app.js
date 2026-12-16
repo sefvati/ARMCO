@@ -67,7 +67,7 @@ function renderRecords(){
  list.innerHTML=visible.length?visible.slice().reverse().map(r=>'<article class="record"><div class="record-main"><b>'+escapeHtml(r.op||"عملیات ثبت‌شده")+' · '+(familyLabels[r.productFamily]||familyLabels.unspecified)+'</b><strong>'+format(Number(r.count)||0)+' <small>عدد</small></strong></div><div class="record-meta"><time>'+escapeHtml(r.date||"تاریخ نامشخص")+'</time>'+(r.memo?'<span>'+escapeHtml(r.memo)+'</span>':"")+'</div></article>').join(""):'<div class="records-empty"><span aria-hidden="true">▤</span><b>رکوردی با فیلتر انتخاب‌شده پیدا نشد</b><p>فیلتر محصول یا عملیات را تغییر دهید یا فیلترها را پاک کنید.</p></div>';
 }
 
-function stop(which){if(which==="count")countCameraRequest++;else dataCameraRequest++;let s=which==="count"?countStream:dataStream;if(s)s.getTracks().forEach(t=>t.stop());if(which==="count"){countStream=null;$("video").srcObject=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("captureCount").hidden=true;$("stopCamera").disabled=true;$("cameraHint").hidden=false;}else{dataStream=null;$("datasetVideo").srcObject=null;$("datasetCamera").disabled=false;$("addSample").disabled=true;$("datasetStop").disabled=true;$("datasetHint").hidden=false;}}
+function stop(which){if(which==="count")countCameraRequest++;else dataCameraRequest++;let s=which==="count"?countStream:dataStream;if(s)s.getTracks().forEach(t=>t.stop());if(which==="count"){countStream=null;$("video").srcObject=null;$("startCamera").disabled=false;$("stopCamera").disabled=true;$("cameraHint").hidden=false;}else{dataStream=null;$("datasetVideo").srcObject=null;$("datasetCamera").disabled=false;$("addSample").disabled=true;$("datasetStop").disabled=true;$("datasetHint").hidden=false;}}
 async function start(which){
  const isCount=which==="count";
  const requestId=isCount?++countCameraRequest:++dataCameraRequest;
@@ -90,7 +90,7 @@ async function start(which){
   await video.play();
   if(!isCurrentRequest()){stream.getTracks().forEach(track=>track.stop());if(video.srcObject===stream)video.srcObject=null;return;}
   if(isCount){
-   countStream=stream;$("cameraHint").hidden=true;$("startCamera").disabled=true;$("captureCount").disabled=false;$("captureCount").hidden=false;$("stopCamera").disabled=false;
+   countStream=stream;$("cameraHint").hidden=true;$("startCamera").disabled=true;$("stopCamera").disabled=false;
    setAiStatus(aiDetector?"دوربین فعال است؛ در حال آماده‌سازی تشخیص زنده…":"دوربین فعال است؛ "+( $("aiStatus")?.textContent||"مدل تشخیص هنوز آماده نیست"));
    stream.getVideoTracks().forEach(track=>track.addEventListener("ended",()=>{if(countStream===stream){stop("count");setAiStatus("اتصال دوربین قطع شد. برای ادامه دوباره دوربین را فعال کنید.",true);}}));
   }else{
@@ -107,13 +107,13 @@ async function start(which){
    OverconstrainedError:"تنظیمات درخواستی دوربین پشتیبانی نمی‌شود."
   };
   const message=messages[e?.name]||e?.message||"خطای ناشناخته در راه‌اندازی دوربین.";
-  if(isCount){countStream=null;$("startCamera").disabled=false;$("captureCount").disabled=true;$("captureCount").hidden=true;$("stopCamera").disabled=true;setAiStatus("دوربین فعال نشد: "+message,true);}
+  if(isCount){countStream=null;$("startCamera").disabled=false;$("stopCamera").disabled=true;setAiStatus("دوربین فعال نشد: "+message,true);}
   else{dataStream=null;$("datasetCamera").disabled=false;$("datasetStop").disabled=true;}
   console.error("Camera startup failed:",e);
  }
 }
 async function photo(video){if(!video?.videoWidth||!video?.videoHeight)throw new Error("تصویر زنده هنوز آماده ثبت نیست.");const c=document.createElement("canvas");c.width=video.videoWidth;c.height=video.videoHeight;const ctx=c.getContext("2d");if(!ctx)throw new Error("امکان آماده‌سازی تصویر وجود ندارد.");ctx.drawImage(video,0,0);return new Promise((resolve,reject)=>c.toBlob(blob=>blob?resolve(blob):reject(new Error("ساخت فایل تصویر ناموفق بود.")),"image/jpeg",.88));}
-$("startCamera").onclick=()=>start("count");$("stopCamera").onclick=()=>stop("count");$("captureCount").onclick=async()=>{if(!countStream)return;const button=$("captureCount");button.disabled=true;try{const blob=await photo($("video"));const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="radiator-capture.jpg";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(error){setAiStatus("ثبت تصویر انجام نشد: "+(error?.message||error),true);}finally{button.disabled=!countStream;}};
+$("startCamera").onclick=()=>start("count");$("stopCamera").onclick=()=>stop("count");
 $("plus").onclick=()=>{count++;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("minus").onclick=()=>{count=Math.max(0,count-1);if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();};$("reset").onclick=()=>{if(confirm("شمارش جاری صفر شود؟")){count=0;aiCountBase=0;if(aiTracker)aiTracker.reset();renderCount();}};$("applyAdjust").onclick=()=>{let n=parseInt($("adjust").value,10);if(Number.isInteger(n)&&n>=0){count=n;if(aiLoopRunning&&aiTracker)aiCountBase=count-aiTracker.total;renderCount();}};
 $("saveRecord").onclick=()=>{
  if(!count){alert("ابتدا تعداد را وارد کنید.");return;}
@@ -302,8 +302,6 @@ window.addEventListener("pagehide", () => {
   aiLoopRunning = false;
   aiRunGeneration += 1;
   $("startCamera").disabled = false;
-  $("captureCount").disabled = true;
-  $("captureCount").hidden = true;
   $("stopCamera").disabled = true;
   $("cameraHint").hidden = false;
   $("datasetCamera").disabled = false;
