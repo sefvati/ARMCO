@@ -465,3 +465,9 @@ button.danger:before{border-color:#ffd0d0;background:linear-gradient(145deg,#ffe
 
 /* Production totals grouped by product family. */
 .family-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0 22px}.family-stat{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border:1px solid var(--border,#dce3eb);border-radius:14px;background:var(--surface,#fff);font-size:.88rem}.family-stat span{color:var(--muted,#667085)}.family-stat strong{font-variant-numeric:tabular-nums;font-size:1.05rem}
+
+/* Compact report filters, optimized for touch screens. */
+.report-filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:12px 0 18px;padding:14px;border:1px solid var(--border,#dce3eb);border-radius:14px;background:var(--surface,#fff)}
+.report-filters label{display:grid;gap:6px;flex:1 1 190px;color:var(--muted,#667085);font-size:.84rem;font-weight:600}
+.report-filters select{width:100%;min-height:42px;padding:8px 11px;border:1px solid var(--border,#dce3eb);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}
+.report-filters button{min-height:42px}
