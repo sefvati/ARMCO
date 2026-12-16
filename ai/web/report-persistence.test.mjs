@@ -39,3 +39,12 @@ test("report clearing retains in-memory records if storage removal fails", () =>
   assert.ok(handler.indexOf('localStorage.removeItem("rc_records")') < handler.indexOf("records=[]"));
   assert.match(handler, /اطلاعات فعلی حفظ شدند/);
 });
+
+
+test("CSV export includes the backward-compatible product family column", () => {
+  const start = source.indexOf('$("exportCsv").onclick=');
+  const end = source.indexOf("\nfunction download", start);
+  const handler = source.slice(start, end);
+  assert.match(handler, /"خانواده محصول"/);
+  assert.match(handler, /familyNames\[r\.productFamily\]/);
+});
