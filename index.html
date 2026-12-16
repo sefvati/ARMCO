@@ -47,22 +47,22 @@
 <div class="section-heading"><span class="section-icon camera-icon" aria-hidden="true">◉</span><div><h2>ایستگاه تصویربرداری</h2><p>ورودی دوربین و کنترل پایش خط تولید</p></div></div>
 <label for="operation">نوع عملیات</label>
 <select id="operation"><option>ورودی کوره</option><option>بسته‌بندی</option><option>شمارش عمومی</option></select>
-<label for="productFamily">خانواده محصول</label>
+<label for="productFamily">خانواده محصول برای گزارش (ثبت دستی)</label>
 <select id="productFamily"><option value="unspecified">انتخاب خانواده محصول</option><option value="heater-405">Heater 405</option><option value="heater-pride">Heater Pride</option><option value="other">سایر محصولات</option></select>
 <div class="camera-wrap"><video id="video" autoplay playsinline muted></video><canvas id="aiOverlay"></canvas><div id="cameraHint">برای شروع شمارش زنده، دوربین را فعال کنید.</div></div>
 <div class="actions">
 <button id="startCamera">فعال‌سازی دوربین</button>
-<button id="captureCount" class="secondary" disabled hidden>گرفتن عکس</button>
+
 <button id="stopCamera" class="secondary" disabled>خاموش کردن</button>
 </div>
 <div class="panel ai-panel">
 <h2>شمارش خودکار هوش مصنوعی</h2>
-<p>تصویر زندهٔ خط تولید تحلیل می‌شود؛ هر رادیاتور خودرو پس از تشخیص و عبور از خط شمارش، فقط یک‌بار ثبت می‌شود. در زمان استفاده نیازی به بارگذاری عکس نیست.</p>
+<p>دوربین به‌صورت پیوسته فریم زنده می‌فرستد؛ مدل بینایی ماشین رادیاتور را تشخیص می‌دهد، مسیر هر قطعه را دنبال می‌کند و هنگام عبور از خط سبز فقط یک‌بار می‌شمارد. تصاویر آرشیوی در شمارش دخالت ندارند.</p>
 <div class="line-settings"><label for="linePosition">محل خط شمارش: <output id="linePositionValue">۵۰٪</output></label><input id="linePosition" type="range" min="10" max="90" step="1" value="50"><label for="lineDirection">جهت شمارش</label><select id="lineDirection"><option value="both">هر دو جهت</option><option value="negative-to-positive">از بالا به پایین</option><option value="positive-to-negative">از پایین به بالا</option></select><p class="note">خط سبز محل ثبت عبور است. محل و جهت انتخابی در همین مرورگر ذخیره می‌شود.</p></div>
 <div class="ai-status" id="aiStatus" role="status">در حال بررسی مدل تشخیص خودکار…</div>
 <div class="ai-metrics" id="aiMetrics">تشخیص: — | ردیابی فعال: — | FPS واقعی: — | زمان پردازش: —</div>
 <button id="stopAi" class="secondary full" disabled>توقف تشخیص هوش مصنوعی</button>
-<p class="note">برای شمارش واقعی، مدل اختصاصی آموزش‌دیده رادیاتور خودرو باید در مسیر ai/artifacts/radiator_detector.onnx قرار گیرد. پس از انتشار مدل، برنامه آن را خودکار بارگذاری می‌کند؛ در زمان استفاده هیچ عکس نمونه‌ای لازم نیست.</p>
+<p class="note">انتخاب خانواده در فرم گزارش فعلاً دستی است و تشخیص خودکار نوع محصول هنوز به مدل چندکلاسه و دیتاست تأییدشده نیاز دارد. شمارش زنده نیز تا انتشار مدل آموزش‌دیدهٔ رادیاتور خودرو فعال نمی‌شود.</p>
 </div>
 </div>
 <div class="panel centered count-panel session-panel">
