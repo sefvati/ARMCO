@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 function loadCurrentCount(){try{const value=Number.parseInt(localStorage.getItem("rc_current_count")||"0",10);return Number.isFinite(value)&&value>=0?value:0;}catch(_){return 0;}}
-let count=loadCurrentCount(), persistedCount=count, countStream=null, dataStream=null;
+let count=loadCurrentCount(), persistedCount=count, countPersistenceWarningShown=false, countStream=null, dataStream=null;
 // Invalidate pending getUserMedia requests whenever a camera is stopped.
 let countCameraRequest=0, dataCameraRequest=0;
 function loadRecords(){try{const value=JSON.parse(localStorage.getItem("rc_records")||"[]");return Array.isArray(value)?value:[];}catch(_){return[];}}
@@ -20,7 +20,17 @@ function renderCount(){
  // Persist only when the value changes; inference frames must not trigger
  // repeated synchronous storage writes on the mobile main thread.
  if(count!==persistedCount){
-  try{localStorage.setItem("rc_current_count",String(count));persistedCount=count;}catch(_){}
+  try{
+   localStorage.setItem("rc_current_count",String(count));
+   persistedCount=count;
+   countPersistenceWarningShown=false;
+  }catch(error){
+   // Never imply that a production count is durable when browser storage fails.
+   if(!countPersistenceWarningShown){
+    countPersistenceWarningShown=true;
+    setAiStatus("هشدار: ذخیرهٔ دائمی شمارش در مرورگر ناموفق است؛ پیش از بستن صفحه از گزارش خروجی بگیرید.",true);
+   }
+  }
  }
 }
 function renderRecords(){
