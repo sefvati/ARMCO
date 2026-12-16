@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const source = await readFile(new URL("../../app.js", import.meta.url), "utf8");
+
+test("normalizes persisted reports and discards corrupt entries", () => {
+  const start = source.indexOf("function normalizeRecords(");
+  const end = source.indexOf("\nfunction loadRecords(", start);
+  assert.notEqual(start, -1, "normalizeRecords must exist");
+  assert.notEqual(end, -1, "normalizeRecords must remain before loadRecords");
+  const normalize = vm.runInNewContext(source.slice(start, end) + "\nnormalizeRecords");
+  const result = normalize([
+    { op: "Heater 405", count: "12", date: "1405/09/25", memo: "شیفت صبح" },
+    null,
+    "invalid",
+    { op: "bad", count: -1 },
+    { op: "bad", count: "not-a-number" },
+    { op: "bad", count: 4, memo: null }
+  ]);
+  assert.equal(result.length, 2);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [
+    { op: "Heater 405", count: 12, date: "1405/09/25", memo: "شیفت صبح" },
+    { op: "bad", count: 4, date: "تاریخ نامشخص", memo: "" }
+  ]);
+});
+
+test("report save commits to memory only after durable storage succeeds", () => {
+  const handler = source.slice(source.indexOf('$("saveRecord").onclick='), source.indexOf('$("clearRecords").onclick='));
+  assert.ok(handler.indexOf('localStorage.setItem("rc_records"') < handler.indexOf("records=nextRecords"));
+  assert.match(handler, /گزارش به‌عنوان ذخیره‌شده ثبت نشد/);
+});
+
+test("report clearing retains in-memory records if storage removal fails", () => {
+  const handler = source.slice(source.indexOf('$("clearRecords").onclick='), source.indexOf('$("exportCsv").onclick='));
+  assert.ok(handler.indexOf('localStorage.removeItem("rc_records")') < handler.indexOf("records=[]"));
+  assert.match(handler, /اطلاعات فعلی حفظ شدند/);
+});
