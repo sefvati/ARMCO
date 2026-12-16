@@ -58,3 +58,12 @@ test("report family breakdown is derived from saved records", () => {
   assert.match(renderer, /recordFamilySummary/);
   assert.match(renderer, /familyLabels/);
 });
+
+test("report filters constrain totals, family breakdown and CSV export", () => {
+  assert.match(source, /function getFilteredRecords\(\)/);
+  assert.match(source, /recordFamilyFilter/);
+  assert.match(source, /recordOperationFilter/);
+  assert.match(source, /const visible=getFilteredRecords\(\)/);
+  assert.match(source, /visible\.map\(r=>\[r\.op,familyNames/);
+  assert.match(source, /clearRecordFilters/);
+});
