@@ -7,7 +7,7 @@ import argparse
 from pathlib import Path
 
 
-def validate_options(model_path: Path, data_path: Path, imgsz: int, batch: int) -> None:
+def validate_options(model_path: Path, data_path: Path, imgsz: int, batch: int, min_map50: float = 0.70, min_recall: float = 0.80) -> None:
     """Fail early on invalid paths and inference dimensions."""
     if not model_path.is_file():
         raise SystemExit(f"Model checkpoint not found: {model_path}")
@@ -17,6 +17,27 @@ def validate_options(model_path: Path, data_path: Path, imgsz: int, batch: int) 
         raise SystemExit("imgsz must be at least 32.")
     if batch < 1:
         raise SystemExit("batch must be at least 1.")
+    if not 0 <= min_map50 <= 1 or not 0 <= min_recall <= 1:
+        raise SystemExit("min_map50 and min_recall must be between 0 and 1.")
+
+
+def validate_metrics(box, min_map50: float = 0.70, min_recall: float = 0.80) -> dict[str, float]:
+    """Require finite detector metrics before an ONNX model can be published."""
+    import math
+    if box is None:
+        raise SystemExit("Validation produced no box metrics; refusing model publication.")
+    values = {"precision": float(box.mp), "recall": float(box.mr), "map50": float(box.map50), "map": float(box.map)}
+    for name, value in values.items():
+        if not math.isfinite(value) or not 0 <= value <= 1:
+            raise SystemExit("Invalid validation metric {}={!r}; refusing model publication.".format(name, value))
+    failures = []
+    if values["map50"] < min_map50:
+        failures.append("mAP@0.50 {:.4f} < required {:.4f}".format(values["map50"], min_map50))
+    if values["recall"] < min_recall:
+        failures.append("Recall {:.4f} < required {:.4f}".format(values["recall"], min_recall))
+    if failures:
+        raise SystemExit("Validation gate failed; model will not be exported or published: " + "; ".join(failures))
+    return values
 
 
 def main() -> None:
@@ -27,11 +48,13 @@ def main() -> None:
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--device", default="")
     parser.add_argument("--split", choices=("val", "test"), default="val")
+    parser.add_argument("--min-map50", type=float, default=0.70)
+    parser.add_argument("--min-recall", type=float, default=0.80)
     args = parser.parse_args()
 
     model_path = args.model.expanduser().resolve()
     data_path = args.data.expanduser().resolve()
-    validate_options(model_path, data_path, args.imgsz, args.batch)
+    validate_options(model_path, data_path, args.imgsz, args.batch, args.min_map50, args.min_recall)
 
     try:
         from ultralytics import YOLO
@@ -51,16 +74,13 @@ def main() -> None:
         options["device"] = args.device
     metrics = model.val(**options)
 
-    box = getattr(metrics, "box", None)
-    if box is None:
-        print("Validation completed; inspect the Ultralytics output directory for metrics.")
-        return
+    values = validate_metrics(getattr(metrics, "box", None), args.min_map50, args.min_recall)
     print("\nRadiator detector validation metrics")
-    print(f"Precision:       {float(box.mp):.4f}")
-    print(f"Recall:          {float(box.mr):.4f}")
-    print(f"mAP@0.50:        {float(box.map50):.4f}")
-    print(f"mAP@0.50:0.95:   {float(box.map):.4f}")
-    print("\nThese metrics are only meaningful if validation images are independent and correctly annotated.")
+    print("Precision:       {:.4f}".format(values["precision"]))
+    print("Recall:          {:.4f}".format(values["recall"]))
+    print("mAP@0.50:        {:.4f}".format(values["map50"]))
+    print("mAP@0.50:0.95:   {:.4f}".format(values["map"]))
+    print("\nValidation gate passed. Independent, correctly annotated validation data is still required.")
 
 
 if __name__ == "__main__":
