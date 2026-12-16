@@ -47,3 +47,19 @@ test("rejects corrupted image base64 in a backup", async () => {
   };
   await assert.rejects(parseBackup(JSON.stringify(invalid)), /رمزگذاری تصویر/);
 });
+
+
+test("rejects an unreadable archive sample instead of silently omitting it", async () => {
+  await assert.rejects(createBackup({ storage: memoryStorage(), samples: [{ label: "broken", blob: null }] }), /تصاویر آرشیو/);
+});
+
+test("rejects oversized File metadata before reading its contents", async () => {
+  let readAttempted = false;
+  const oversized = { size: 100 * 1024 * 1024 + 1, async text() { readAttempted = true; return "{}"; } };
+  await assert.rejects(parseBackup(oversized), /بیش از حد بزرگ/);
+  assert.equal(readAttempted, false);
+});
+
+test("rejects non-file restore input with a clear validation error", async () => {
+  await assert.rejects(parseBackup({ size: 1 }), /قابل خواندن نیست/);
+});
