@@ -76,6 +76,12 @@ jobs:
       - name: Audit dataset before training
         run: |
           python ai/model_qa/audit_dataset.py ./dataset --classes 1 --output ai/dataset_audit_pretrain.json
+      - name: Require explicit human annotation approval
+        run: |
+          if [ ! -f dataset/ANNOTATIONS_REVIEWED ] || ! grep -Fxq "APPROVED_FOR_TRAINING" dataset/ANNOTATIONS_REVIEWED; then
+            echo "::error::Human review approval is missing. Review every bounding box and add dataset/ANNOTATIONS_REVIEWED containing exactly APPROVED_FOR_TRAINING."
+            exit 1
+          fi
 
       - name: Check minimum dataset readiness
         run: |
@@ -98,7 +104,7 @@ jobs:
       - name: Validate trained detector
         run: |
           python ai/validate_yolo.py runs/radiator/train/weights/best.pt \
-            --data ai/dataset.yaml --imgsz 640 --batch 1 --device cpu --split val
+            --data ai/dataset.yaml --imgsz 640 --batch 1 --device cpu --split val --min-map50 0.70 --min-recall 0.80
 
       - name: Export and verify browser model
         run: |
