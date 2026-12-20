@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARMCO | ابزار برچسب‌گذاری رادیاتور</title>
+<style>
+:root{color-scheme:dark;font-family:Tahoma,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:#08121f;color:#e8f1fb}
+header{padding:18px 22px;background:#102238;border-bottom:1px solid #29415d}h1{font-size:20px;margin:0 0 6px}p{color:#a9bdd2;margin:5px 0}
+main{max-width:1180px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.stage,.panel{background:#102238;border:1px solid #29415d;border-radius:14px;padding:14px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}button,label.btn{border:1px solid #426080;background:#193550;color:#fff;border-radius:8px;padding:10px 12px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:#087f8c;border-color:#14b8a6}
+#viewport{height:min(68vh,720px);min-height:320px;background:#050b13;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px;position:relative}
+canvas{max-width:100%;max-height:100%;object-fit:contain;touch-action:none}#empty{color:#91a7bd;text-align:center;padding:30px}
+.stats{display:flex;justify-content:space-between;color:#a9bdd2;margin:10px 0}.hint{font-size:13px;line-height:1.8}
+ul{padding-right:18px;color:#b9c9d9;font-size:13px;line-height:1.8}
+input[type=file]{display:none}.kbd{display:inline-block;border:1px solid #50677f;border-radius:4px;padding:1px 5px}
+@media(max-width:800px){main{grid-template-columns:1fr}#viewport{height:55vh}}
+</style></head>
+<body>
+<header><h1>ARMCO — ابزار آفلاین برچسب‌گذاری رادیاتور خودرو</h1><p>برای هر رادیاتور قابل تشخیص یک کادر مستقل رسم کنید؛ دور کل قفسه یا دسته محصول کادر نکشید.</p></header>
+<main><section class="stage">
+<div class="toolbar">
+<label class="btn" for="files">۱) انتخاب تصاویر</label><input id="files" type="file" accept="image/*" multiple>
+<button id="prev" disabled>قبلی ←</button><button id="next" disabled>بعدی →</button>
+<button id="undo" disabled>حذف آخرین کادر</button><button id="clear" disabled>پاک‌کردن کادرهای تصویر</button>
+<button id="negative" disabled>علامت‌گذاری تصویر منفی</button>
+<button id="export" class="primary" disabled>خروجی دیتاست YOLO (ZIP)</button>
+</div>
+<div class="stats"><span id="position">تصویری انتخاب نشده</span><span id="count">۰ کادر</span></div>
+<div id="viewport"><div id="empty">ابتدا تصاویر را انتخاب کنید.<br>با کشیدن ماوس یا انگشت، دور هر رادیاتور یک کادر بکشید.</div><canvas id="canvas" hidden></canvas></div>
+<p class="hint">راهنما: کادر باید مرز خود محصول را بگیرد. رادیاتورهای روی‌هم را تا جایی که مرز مستقلشان قابل تشخیص است جداگانه علامت بزنید. محصول کاملاً پنهان را حدس نزنید.</p>
+</section>
+<aside class="panel"><h2 style="font-size:17px">کنترل کیفیت</h2>
+<p class="hint">این ابزار فقط مختصات را ثبت می‌کند؛ تشخیص خودکار یا تأیید معنایی انجام نمی‌دهد.</p>
+<ul><li>کلاس واحد: <b>0 = radiator</b></li><li>هر تصویر بدون محصول باید صریحاً «منفی» علامت بخورد.</li><li>خروجی شامل images/train، images/val، labels/train و labels/val است.</li><li>تقسیم آموزش/اعتبارسنجی بر اساس تصویر انجام می‌شود.</li><li>پس از خروجی، تصاویر و کادرها را در گالری بازبینی کنید.</li></ul>
+<p id="status" class="hint">آماده</p>
+<p class="hint">کلیدها: <span class="kbd">←</span> قبلی، <span class="kbd">→</span> بعدی، <span class="kbd">Ctrl+Z</span> حذف آخرین کادر</p>
+</aside></main>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
+let items=[],index=0,drag=null,view=null;
+const fa=n=>new Intl.NumberFormat('fa-IR').format(n);
+function say(s){$('status').textContent=s}
+function current(){return items[index]}
+function fit(){const it=current();if(!it)return;const maxW=$('viewport').clientWidth-20,maxH=$('viewport').clientHeight-20;const scale=Math.min(maxW/it.img.width,maxH/it.img.height,1);canvas.width=Math.round(it.img.width*scale);canvas.height=Math.round(it.img.height*scale);view={scale,w:canvas.width,h:canvas.height};draw()}
+function draw(){const it=current();if(!it)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(it.img,0,0,canvas.width,canvas.height);it.boxes.forEach((b,i)=>{const x=b.x*canvas.width,y=b.y*canvas.height,w=b.w*canvas.width,h=b.h*canvas.height;ctx.strokeStyle='#20e0c0';ctx.lineWidth=2;ctx.strokeRect(x,y,w,h);ctx.fillStyle='#20e0c0';ctx.font='bold 14px Arial';ctx.fillText(String(i+1),x+4,Math.max(14,y-4))});if(drag){ctx.strokeStyle='#ffcf5a';ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(drag.x,drag.y,drag.cx-drag.x,drag.cy-drag.y);ctx.setLineDash([])}$('count').textContent=fa(it.boxes.length)+' کادر'+(it.negative?' — تصویر منفی':'')}
+function show(){const it=current();if(!it)return;$('empty').hidden=true;canvas.hidden=false;fit();$('position').textContent=fa(index+1)+' از '+fa(items.length)+' — '+it.file.name;$('prev').disabled=index===0;$('next').disabled=index===items.length-1;$('undo').disabled=!it.boxes.length;$('clear').disabled=!it.boxes.length;$('negative').disabled=false;$('negative').textContent=it.negative?'لغو تصویر منفی':'علامت‌گذاری تصویر منفی';$('export').disabled=!items.length}
+$('files').addEventListener('change',async e=>{const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));items=[];for(const file of files){const url=URL.createObjectURL(file),img=new Image();await new Promise((ok,fail)=>{img.onload=ok;img.onerror=fail;img.src=url});items.push({file,img,url,boxes:[],negative:false})}index=0;if(items.length)show();say(fa(items.length)+' تصویر بارگذاری شد')});
+function point(e){const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(canvas.width,e.clientX-r.left)),y:Math.max(0,Math.min(canvas.height,e.clientY-r.top))}}
+canvas.addEventListener('pointerdown',e=>{if(!current()||current().negative)return;canvas.setPointerCapture(e.pointerId);const p=point(e);drag={x:p.x,y:p.y,cx:p.x,cy:p.y};draw()});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);drag.cx=p.x;drag.cy=p.y;draw()});
+canvas.addEventListener('pointerup',()=>{if(!drag)return;const x=Math.min(drag.x,drag.cx),y=Math.min(drag.y,drag.cy),w=Math.abs(drag.cx-drag.x),h=Math.abs(drag.cy-drag.y);if(w>5&&h>5){current().boxes.push({x:x/canvas.width,y:y/canvas.height,w:w/canvas.width,h:h/canvas.height});current().negative=false}drag=null;show()});
+$('prev').onclick=()=>{index--;show()};$('next').onclick=()=>{index++;show()};$('undo').onclick=()=>{current().boxes.pop();show()};$('clear').onclick=()=>{current().boxes=[];show()};$('negative').onclick=()=>{const it=current();it.negative=!it.negative;if(it.negative)it.boxes=[];show()};
+window.addEventListener('resize',()=>{if(current())fit()});
+window.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&index>0){index--;show()}if(e.key==='ArrowRight'&&index<items.length-1){index++;show()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&current()?.boxes.length){current().boxes.pop();show()}});
+$('export').onclick=async()=>{if(!window.JSZip){say('کتابخانه ZIP بارگیری نشد؛ اتصال اینترنت را بررسی کنید.');return}if(items.some(it=>!it.negative&&!it.boxes.length)){say('برای همه تصاویر تصمیم بگیرید: کادرگذاری یا علامت‌گذاری منفی.');return}const zip=new JSZip(),pos=items.map((it,i)=>i).filter(i=>!items[i].negative);if(pos.length<2){say('حداقل دو تصویر مثبت لازم است تا train و val جدا شوند.');return}const valSet=new Set(pos.filter((_,i)=>i%5===0));if(valSet.size===0)valSet.add(pos[pos.length-1]);for(let i=0;i<items.length;i++){const it=items[i],split=valSet.has(i)?'val':'train',base=it.file.name.replace(/\.[^.]+$/,'');zip.file('images/'+split+'/'+it.file.name,it.file);const lines=it.boxes.map(b=>'0 '+[b.x+b.w/2,b.y+b.h/2,b.w,b.h].map(v=>v.toFixed(6)).join(' ')).join('\n');zip.file('labels/'+split+'/'+base+'.txt',lines)}zip.file('dataset.yaml','path: .\ntrain: images/train\nval: images/val\nnames:\n  0: radiator\n');zip.file('ANNOTATION_NOTES_FA.txt','این خروجی برچسب‌گذاری دستی اپراتور است. پیش از آموزش، همه کادرها را در گالری بازبینی کنید و train/val را از نظر شباهت و نشت داده کنترل کنید.\n');const blob=await zip.generateAsync({type:'blob'}),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='armco-radiator-yolo-dataset.zip';a.click();URL.revokeObjectURL(url);say('خروجی ساخته شد؛ اکنون ممیزی و بازبینی بصری لازم است.')};
+})();
+</script></body></html>
