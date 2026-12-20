@@ -52,7 +52,7 @@ test("navigation uses network and updates cached app shell", async () => {
   const worker = createWorker(async () => new Response("fresh app shell"));
   const response = await request(worker, { method: "GET", mode: "navigate", url: "https://example.test/app/" });
   assert.equal(await response.text(), "fresh app shell");
-  const cache = await worker.caches.open("armco-v16");
+  const cache = await worker.caches.open("armco-v17");
   assert.equal(await (await cache.match("https://example.test/app/")).text(), "fresh app shell");
 });
 
@@ -75,9 +75,8 @@ test("same-origin static assets are served cache-first", async () => {
 test("install precaches all declared PWA launcher icons including Android PNG", async () => {
   const worker = createWorker();
   await install(worker);
-  const cache = await worker.caches.open("armco-v16");
+  const cache = await worker.caches.open("armco-v17");
   for (const icon of [
-    "./icons/radiator.svg",
     "./icons/radiator-192.svg",
     "./icons/radiator-192.png",
     "./icons/radiator-512.svg",
