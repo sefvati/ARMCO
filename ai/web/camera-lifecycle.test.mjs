@@ -12,7 +12,7 @@ test("stopping a camera invalidates any pending permission request", () => {
 });
 
 test("camera startup checks cancellation again after video playback begins", () => {
-  assert.match(source, /await video\.play\(\);\s*if\(!isCurrentRequest\(\)\)\{stream\.getTracks\(\)\.forEach\(track=>track\.stop\(\)\);if\(video\.srcObject===stream\)video\.srcObject=null;return;\}/);
+  assert.match(source, /await video\.play\(\);\s*await waitForCameraVideo\(video,stream,\{requireFrame:true\}\);\s*if\(!isCurrentRequest\(\)\)\{stream\.getTracks\(\)\.forEach\(track=>track\.stop\(\)\);if\(video\.srcObject===stream\)video\.srcObject=null;return;\}/);
 });
 
 test("count camera is stopped before awaiting inference shutdown", () => {
