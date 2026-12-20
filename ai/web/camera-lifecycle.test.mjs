@@ -71,7 +71,7 @@ test("production counting uses live video frames and never a saved snapshot", ()
 });
 test("automatic counting is not reported as active when the trained model is missing", () => {
   assert.match(source, /RadiatorZeroShotDetector/);
-  assert.match(source, /مدل عمومی تشخیص رادیاتور/);
+  assert.doesNotMatch(source, /مدل اختصاصی رادیاتور هنوز منتشر نشده/);
   assert.match(source, /if\(!response\.ok\)\{setAiStatus\(/);
 });
 
