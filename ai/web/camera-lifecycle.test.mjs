@@ -73,3 +73,16 @@ test("automatic counting is not reported as active when the trained model is mis
   assert.match(source, /مدل اختصاصی رادیاتور هنوز منتشر نشده/);
   assert.match(source, /if\(!response\.ok\)\{setAiStatus\(/);
 });
+
+
+test("camera preview waits for metadata and an actual decoded live frame", () => {
+  assert.match(source, /async function waitForCameraVideo\(video,stream/);
+  assert.match(source, /await waitForCameraVideo\(video,stream\);/);
+  assert.match(source, /await video\.play\(\);\s*await waitForCameraVideo\(video,stream,\{requireFrame:true\}\);/);
+  assert.match(source, /video\.autoplay=true;video\.muted=true;video\.playsInline=true/);
+});
+
+test("camera startup errors remain visible in the preview panel", () => {
+  assert.match(source, /hint\.textContent="دوربین فعال نشد: "\+message;hint\.dataset\.state="error";hint\.hidden=false/);
+  assert.match(source, /video\.pause\(\);video\.srcObject=null/);
+});
