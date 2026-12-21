@@ -5,6 +5,7 @@ import vm from "node:vm";
 
 const source = await readFile(new URL("../../app.js", import.meta.url), "utf8");
 const start = source.indexOf("function csvCell(");
+const xlsxStart = source.indexOf("function buildXlsxFiles(");
 const end = source.indexOf("\nfunction renderCount(", start);
 assert.notEqual(start, -1, "csvCell helper must exist in app.js");
 assert.notEqual(end, -1, "csvCell helper must remain before renderCount");
@@ -28,4 +29,15 @@ test("leaves ordinary labels and ISO dates unchanged", () => {
 test("serializes nullish values as empty cells", () => {
   assert.equal(csvCell(null), '""');
   assert.equal(csvCell(undefined), '""');
+});
+
+test("builds a valid minimal XLSX package with escaped text and numeric cells", () => {
+  const files = buildXlsxFiles([["عملیات", "تعداد"], ['A&B <test>', 42]]);
+  assert.ok(files["[Content_Types].xml"].includes("spreadsheetml.sheet.main+xml"));
+  assert.ok(files["_rels/.rels"].includes('Target="xl/workbook.xml"'));
+  assert.ok(files["xl/_rels/workbook.xml.rels"].includes('Target="worksheets/sheet1.xml"'));
+  const sheet = files["xl/worksheets/sheet1.xml"];
+  assert.ok(sheet.includes("A&amp;B &lt;test&gt;"));
+  assert.ok(sheet.includes('<c r="B2"><v>42</v></c>'));
+  assert.ok(sheet.includes('t="inlineStr"'));
 });
