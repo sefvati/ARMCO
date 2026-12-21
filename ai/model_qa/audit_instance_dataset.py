@@ -79,8 +79,8 @@ def audit_coco_instance(data: dict[str, Any], source: str = "dataset") -> list[s
         if image is None:
             errors.append(f"{prefix} references unknown image_id {image_id}")
         category_id = annotation.get("category_id")
-        if category_id not in category_ids:
-            errors.append(f"{prefix} references unknown category_id {category_id}")
+        if not isinstance(category_id, int) or isinstance(category_id, bool) or category_id not in category_ids:
+            errors.append(f"{prefix} references unknown or invalid category_id {category_id}")
 
         if annotation.get("iscrowd", 0) != 0:
             errors.append(f"{prefix} must be an individual instance (iscrowd=0)")
@@ -121,7 +121,7 @@ def audit_coco_instance(data: dict[str, Any], source: str = "dataset") -> list[s
         ):
             errors.append(f"{prefix}.visibility must be in (0, 1]")
         occlusion = annotation.get("occlusion_level")
-        if occlusion is not None and occlusion not in {"none", "partial", "heavy"}:
+        if occlusion is not None and (not isinstance(occlusion, str) or occlusion not in {"none", "partial", "heavy"}):
             errors.append(f"{prefix}.occlusion_level must be none, partial, or heavy")
 
     if not images:
