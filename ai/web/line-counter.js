@@ -14,6 +14,30 @@ function signedSide(point, line) {
   return dx * (point.y - line.y1) - dy * (point.x - line.x1);
 }
 
+/**
+ * Binary-mask IoU for instance-aware association. Returns null when masks
+ * cannot be compared safely, allowing the tracker to fall back to box IoU.
+ * Masks must share the same source-frame raster dimensions.
+ */
+export function maskIntersectionOverUnion(a, b) {
+  const left = a?.mask, right = b?.mask;
+  if (!left || !right || left.width !== right.width || left.height !== right.height
+    || !Number.isInteger(left.width) || left.width < 1
+    || !Number.isInteger(left.height) || left.height < 1) return null;
+  const leftData = left.data, rightData = right.data;
+  const size = left.width * left.height;
+  if (!ArrayBuffer.isView(leftData) || leftData instanceof DataView
+    || !ArrayBuffer.isView(rightData) || rightData instanceof DataView
+    || leftData.length !== size || rightData.length !== size) return null;
+  let intersection = 0, union = 0;
+  for (let i = 0; i < size; i++) {
+    const l = Number(leftData[i]) > 0, r = Number(rightData[i]) > 0;
+    if (l || r) union++;
+    if (l && r) intersection++;
+  }
+  return union ? intersection / union : 0;
+}
+
 function intersectionOverUnion(a, b) {
   const left = Math.max(a.x, b.x);
   const top = Math.max(a.y, b.y);
@@ -143,6 +167,7 @@ export class RadiatorLineCounter {
     velocitySmoothing = 0.65,
     iouWeight = 18,
     shapeWeight = 20,
+    maskWeight = 28,
     reidWindowFrames = 30,
     reidMaxDistance = maxDistance,
     maxLostTracks = 100,
@@ -169,7 +194,8 @@ export class RadiatorLineCounter {
     }
     if (!Number.isFinite(velocitySmoothing) || velocitySmoothing < 0 || velocitySmoothing >= 1
       || !Number.isFinite(iouWeight) || iouWeight < 0
-      || !Number.isFinite(shapeWeight) || shapeWeight < 0) {
+      || !Number.isFinite(shapeWeight) || shapeWeight < 0
+      || !Number.isFinite(maskWeight) || maskWeight < 0) {
       throw new TypeError("velocitySmoothing must be finite in [0,1); iouWeight and shapeWeight must be finite and non-negative.");
     }
     this.line = { ...line };
@@ -180,6 +206,7 @@ export class RadiatorLineCounter {
     this.velocitySmoothing = velocitySmoothing;
     this.iouWeight = iouWeight;
     this.shapeWeight = shapeWeight;
+    this.maskWeight = maskWeight;
     if (!Number.isInteger(reidWindowFrames) || reidWindowFrames < 1
       || !Number.isFinite(reidMaxDistance) || reidMaxDistance <= 0
       || !Number.isInteger(maxLostTracks) || maxLostTracks < 1) {
@@ -221,7 +248,10 @@ export class RadiatorLineCounter {
     for (const candidate of ranked) {
       let duplicate = false;
       for (const stronger of kept) {
-        if (intersectionOverUnion(candidate.detection, stronger.detection) > 0.98) {
+        const maskOverlap = maskIntersectionOverUnion(candidate.detection, stronger.detection);
+        const overlap = maskOverlap == null
+          ? intersectionOverUnion(candidate.detection, stronger.detection) : maskOverlap;
+        if (overlap > 0.98) {
           duplicate = true;
           break;
         }
@@ -270,8 +300,11 @@ export class RadiatorLineCounter {
         const widthMismatch = Math.abs(Math.log(track.box.width / item.detection.width));
         const heightMismatch = Math.abs(Math.log(track.box.height / item.detection.height));
         const shapePenalty = (widthMismatch + heightMismatch) * this.shapeWeight;
-        return distance - intersectionOverUnion(track.box, item.detection) * this.iouWeight
-          + shapePenalty;
+        const maskOverlap = maskIntersectionOverUnion(track.box, item.detection);
+        const overlap = maskOverlap == null
+          ? intersectionOverUnion(track.box, item.detection) : maskOverlap;
+        const overlapWeight = maskOverlap == null ? this.iouWeight : this.maskWeight;
+        return distance - overlap * overlapWeight + shapePenalty;
       });
       return detectionCosts.concat(new Array(trackEntries.length).fill(unmatchedCost));
     });
