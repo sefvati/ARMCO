@@ -15,30 +15,24 @@
   <div class="header-inner">
     <div class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="brand-copy"><h1>ARMCO</h1><p>سامانهٔ هوشمند پایش و شمارش رادیاتور خودرو</p></div>
-    <div class="header-actions"><div class="header-status"><i></i><span>نسخهٔ آزمایشی</span></div><button id="installApp" class="install-button" type="button" hidden>نصب روی گوشی</button></div>
+    <div class="header-actions"><div class="header-status"><i></i><span>در انتظار مدل تخصصی</span></div><button id="installApp" class="install-button" type="button" hidden>نصب روی گوشی</button></div>
   </div>
 </header>
 <main>
 <nav class="tabs" aria-label="بخش‌های برنامه" role="tablist">
 <button class="tab active" id="countTabButton" type="button" role="tab" aria-selected="true" aria-controls="countTab" data-tab="countTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM8 8v8m4-8v8m4-8v8M2.5 9h1.5m16 0h1.5M2.5 15h1.5m16 0h1.5"/></svg><span>شمارش زنده</span></button>
 <button class="tab" id="historyTabButton" type="button" role="tab" aria-selected="false" aria-controls="historyTab" data-tab="historyTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5m0 14h16M7 15l4-4 3 2 5-6M16 7h3v3"/></svg><span>گزارش‌ها</span></button>
-<button class="tab" id="datasetTabButton" type="button" role="tab" aria-selected="false" aria-controls="datasetTab" data-tab="datasetTab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-4 3 2 3-3 3 5"/></svg><span>آرشیو نمونه‌ها</span></button>
+<button class="tab" id="datasetTabButton" type="button" role="tab" aria-selected="false" aria-controls="datasetTab" data-tab="datasetTab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-4 3 2 3-3 3 5"/></svg><span>آرشیو تصاویر</span></button>
 </nav>
 
 <section id="countTab" class="tabpage active" role="tabpanel" aria-labelledby="countTabButton" tabindex="0">
 <section class="dashboard-hero" aria-label="معرفی سامانه">
  <div class="hero-copy"><h2>کنترل هوشمند<br><em>خط تولید</em></h2><p>پایش تصویری، شمارش و گزارش تولید رادیاتورهای خودرو در خط صنعتی.</p></div>
- <div class="hero-visual" aria-label="مدل سه‌بعدی رادیاتور خودرو">
+ <div class="hero-visual" aria-label="تصویر سه‌بعدی رادیاتور خودرو">
  <div class="scene-grid"></div><div class="scene-orbit orbit-one"></div><div class="scene-orbit orbit-two"></div>
  <div class="scene-platform"></div>
- <div class="automotive-radiator" role="img" aria-label="مدل سه‌بعدی رادیاتور خودرو">
-  <div class="car-rad-depth"></div><div class="car-rad-core"><div class="car-rad-tubes"></div><div class="car-rad-fins"></div></div>
-  <div class="car-rad-tank tank-left"></div><div class="car-rad-tank tank-right"></div>
-  <div class="car-rad-neck neck-top"></div><div class="car-rad-neck neck-bottom"></div><div class="car-rad-cap"></div>
-  <div class="car-rad-bracket bracket-left"></div><div class="car-rad-bracket bracket-right"></div>
- </div>
+ <img class="hero-radiator-photo" src="assets/automotive-radiator.webp" alt="نمای سه‌بعدی رادیاتور خنک‌کننده موتور خودرو" width="640" height="427" decoding="async" fetchpriority="high">
  <span class="scene-node node-a"></span><span class="scene-node node-b"></span>
-
 </div>
  <div class="hero-signature"><span>سامانهٔ هوشمند پایش خط تولید</span><span>DESIGNED & DEVELOPED BY</span><strong>SEFVATI</strong></div>
 </section>
@@ -47,8 +41,8 @@
 <div class="section-heading"><span class="section-icon camera-icon" aria-hidden="true">◉</span><div><h2>ایستگاه تصویربرداری</h2><p>ورودی دوربین و کنترل پایش خط تولید</p></div></div>
 <label for="operation">نوع عملیات</label>
 <select id="operation"><option>ورودی کوره</option><option>بسته‌بندی</option><option>شمارش عمومی</option></select>
-<label for="productFamily">خانواده محصول برای گزارش (ثبت دستی)</label>
-<select id="productFamily"><option value="unspecified">انتخاب خانواده محصول</option><option value="heater-405">Heater 405</option><option value="heater-pride">Heater Pride</option><option value="other">سایر محصولات</option></select>
+<label for="productFamily">خانواده محصول برای گزارش</label>
+<select id="productFamily"><option value="unspecified">انتخاب خانواده محصول</option><option value="heater-405">رادیاتور ۴۰۵</option><option value="heater-pride">رادیاتور پراید</option><option value="other">سایر محصولات</option></select>
 <div class="camera-wrap"><video id="video" autoplay playsinline muted></video><canvas id="aiOverlay"></canvas><div id="cameraHint">برای شروع شمارش زنده، دوربین را فعال کنید.</div></div>
 <div class="actions">
 <button id="startCamera">فعال‌سازی دوربین</button>
@@ -57,19 +51,19 @@
 </div>
 <div class="panel ai-panel">
 <h2>شمارش خودکار هوش مصنوعی</h2>
-<p>دوربین به‌صورت پیوسته فریم زنده می‌فرستد؛ مدل بینایی ماشین رادیاتور را تشخیص می‌دهد، مسیر هر قطعه را دنبال می‌کند و هنگام عبور از خط سبز فقط یک‌بار می‌شمارد. تصاویر آرشیوی در شمارش دخالت ندارند.</p>
+<p>پس از نصب مدل اختصاصی و ارزیابی آن، دوربین فریم زنده را پردازش می‌کند، مسیر هر رادیاتور را دنبال می‌کند و عبور از خط شمارش را ثبت می‌کند. در نسخه فعلی، تا انتشار مدل معتبر، شمارش خودکار تخصصی غیرفعال است.</p>
 <div class="line-settings"><label for="linePosition">محل خط شمارش: <output id="linePositionValue">۵۰٪</output></label><input id="linePosition" type="range" min="10" max="90" step="1" value="50"><label for="lineDirection">جهت شمارش</label><select id="lineDirection"><option value="both">هر دو جهت</option><option value="negative-to-positive">از بالا به پایین</option><option value="positive-to-negative">از پایین به بالا</option></select><p class="note">خط سبز محل ثبت عبور است. محل و جهت انتخابی در همین مرورگر ذخیره می‌شود.</p></div>
-<div class="ai-status" id="aiStatus" role="status">در حال بررسی مدل تشخیص خودکار…</div>
+<div class="ai-status" id="aiStatus" role="status">مدل اختصاصی رادیاتور هنوز منتشر نشده؛ شمارش خودکار تخصصی غیرفعال است.</div>
 <div class="ai-metrics" id="aiMetrics">تشخیص: — | ردیابی فعال: — | FPS واقعی: — | زمان پردازش: —</div>
 <button id="stopAi" class="secondary full" disabled>توقف تشخیص هوش مصنوعی</button>
-<p class="note">انتخاب خانواده در فرم گزارش فعلاً دستی است و تشخیص خودکار نوع محصول هنوز به مدل چندکلاسه و دیتاست تأییدشده نیاز دارد. مدل عمومی تشخیص رادیاتور خودرو به‌صورت آزمایشی بارگیری می‌شود؛ برای بارگیری نخست اینترنت لازم است و نتیجهٔ تشخیص باید در محیط واقعی ارزیابی شود.</p>
+<p class="note">این برنامه فقط مدل اختصاصی ONNX را می‌پذیرد. تا زمانی که مدل آموزش‌دیده، ارزیابی‌شده و در مخزن منتشر نشده باشد، هیچ شمارش خودکاری ثبت نمی‌شود. انتخاب خانواده محصول در گزارش به‌صورت دستی انجام می‌شود.</p>
 </div>
 </div>
 <div class="panel centered count-panel session-panel">
 <div class="kpi-label"><span class="kpi-dot"></span> تعداد ثبت‌شده در این نوبت</div><div id="count" class="count">0</div>
-<div class="count-caption">شمارش خودکار بر اساس عبور رادیاتور از خط تشخیص</div>
+<div class="count-caption">شمارش خودکار پس از انتشار و بارگذاری مدل اختصاصی فعال خواهد شد.</div>
 <div class="manual-tools" hidden><div class="actions"><button id="plus">＋ افزودن</button><button id="minus" class="secondary">− کم‌کردن</button><button id="reset" class="danger">صفر کردن</button></div><label for="adjust">اصلاح مستقیم تعداد</label><input id="adjust" type="number" min="0" value="0" inputmode="numeric"><button id="applyAdjust" class="secondary full">اعمال تعداد</button></div>
-<div class="count-divider"></div><div class="count-foot"><span>منبع شمارش</span><strong>دوربین زنده</strong></div>
+<div class="count-divider"></div><div class="count-foot"><span>وضعیت شمارش</span><strong>در انتظار مدل تخصصی</strong></div>
 </div>
 <div class="panel record-entry">
 <div class="section-heading compact"><span class="section-icon note-icon" aria-hidden="true">✎</span><div><h2>ثبت گزارش نوبت</h2></div></div>
@@ -78,15 +72,15 @@
 </div>
 </section>
 
-<section id="datasetTab" class="tabpage" role="tabpanel" aria-labelledby="datasetTabButton" tabindex="0"><div class="workspace-intro"><h2>مدیریت آرشیو تصاویر</h2><p>نمونه‌ها را ثبت و برای آماده‌سازی مجموعهٔ آموزشی نگهداری کنید.</p></div>
+<section id="datasetTab" class="tabpage" role="tabpanel" aria-labelledby="datasetTabButton" tabindex="0"><div class="workspace-intro"><h2>مدیریت آرشیو تصاویر واقعی</h2><p>تصاویر واقعی ثبت‌شده از محصولات و خط تولید را برای بازبینی و آماده‌سازی دیتاست نگهداری کنید.</p></div>
 <div class="panel">
-<h2>آرشیو داده‌های آموزشی (بخش داخلی)</h2>
+<h2>آرشیو تصاویر واقعی تولید</h2>
 <p>این بخش برای استفاده عادی شمارش زنده لازم نیست.</p>
 <div class="camera-wrap"><video id="datasetVideo" autoplay playsinline muted></video><div id="datasetHint">دوربین را برای ثبت نمونه فعال کنید.</div></div>
-<div class="actions"><button id="datasetCamera">فعال‌سازی دوربین</button><button id="addSample" class="secondary" disabled>ثبت تصویر نمونه</button><button id="datasetStop" class="secondary" disabled>خاموش کردن</button></div>
+<div class="actions"><button id="datasetCamera">فعال‌سازی دوربین</button><button id="addSample" class="secondary" disabled>ثبت تصویر واقعی</button><button id="datasetStop" class="secondary" disabled>خاموش کردن</button></div>
 <label for="sampleType">وضعیت نمونه</label>
 <select id="sampleType"><option>رادیاتور ایستاده</option><option>رادیاتور خوابیده</option><option>چند رادیاتور کنار هم</option><option>روی نوار نقاله</option><option>ورودی کوره</option><option>بسته‌بندی</option><option>سایر حالت‌ها</option></select>
-<p id="sampleCount" class="sample-count">۰ تصویر در آرشیو نمونه‌ها</p><div id="sampleList" class="sample-list"></div>
+<p id="sampleCount" class="sample-count">۰ تصویر واقعی در آرشیو</p><div id="sampleList" class="sample-list"></div>
 <button id="exportDataset" class="full">خروجی آرشیو نمونه‌ها (ZIP)</button><button id="clearDataset" class="danger full">پاک کردن آرشیو نمونه‌ها</button>
 </div>
 </section>
@@ -101,7 +95,7 @@
 </div>
 <div class="family-summary" id="recordFamilySummary" aria-label="مجموع تولید به تفکیک خانواده محصول"></div>
 <div class="report-filters" aria-label="فیلتر سوابق تولید">
- <label>خانواده محصول<select id="recordFamilyFilter"><option value="all">همه محصولات</option><option value="heater-405">Heater 405</option><option value="heater-pride">Heater Pride</option><option value="other">سایر محصولات</option><option value="unspecified">بدون دسته‌بندی</option></select></label>
+ <label>خانواده محصول<select id="recordFamilyFilter"><option value="all">همه محصولات</option><option value="heater-405">رادیاتور ۴۰۵</option><option value="heater-pride">رادیاتور پراید</option><option value="other">سایر محصولات</option><option value="unspecified">بدون دسته‌بندی</option></select></label>
  <label>عملیات<select id="recordOperationFilter"><option value="all">همه عملیات</option></select></label>
  <button id="clearRecordFilters" class="secondary" type="button">حذف فیلترها</button>
 </div>
