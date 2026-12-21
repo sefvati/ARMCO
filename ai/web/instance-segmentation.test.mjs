@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { normalizeInstancePredictions } from "./instance-segmentation.js";
 
 test("normalizes separate visible masks for touching objects without merging them", () => {
-  const first = new Uint8Array([1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-  const second = new Uint8Array([0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]);
+  const first = new Uint8Array([1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0]);
+  const second = new Uint8Array([0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1]);
   const result = normalizeInstancePredictions([
     { classId: 2, label: "part-a", score: 0.9, mask: { data: first, width: 4, height: 3 } },
     { classId: 7, label: "part-b", score: 0.8, mask: { data: second, width: 4, height: 3 } },
@@ -12,7 +12,7 @@ test("normalizes separate visible masks for touching objects without merging the
   assert.equal(result.length, 2);
   assert.deepEqual(result.map(item => item.label), ["part-a", "part-b"]);
   assert.deepEqual(result.map(item => item.width), [2, 2]);
-  assert.deepEqual(result.map(item => item.x), [0, 0]);
+  assert.deepEqual(result.map(item => item.x), [0, 2]);
   assert.deepEqual(result.map(item => item.y), [0, 1]);
 });
 
