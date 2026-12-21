@@ -69,10 +69,12 @@ test("production counting uses live video frames and never a saved snapshot", ()
   assert.doesNotMatch(source, /captureCount/);
   assert.doesNotMatch(source, /radiator-capture\.jpg/);
 });
-test("automatic counting is not reported as active when the trained model is missing", () => {
-  assert.match(source, /RadiatorZeroShotDetector/);
-  assert.doesNotMatch(source, /مدل اختصاصی رادیاتور هنوز منتشر نشده/);
-  assert.match(source, /if\(!response\.ok\)\{setAiStatus\(/);
+test("specialized automatic counting stays disabled when the trained ONNX model is missing", () => {
+  assert.match(source, /fetch\("\.\/ai\/artifacts\/radiator_detector\.onnx"/);
+  assert.match(source, /if\(!response\.ok\)\{setAiStatus\("مدل اختصاصی رادیاتور هنوز منتشر نشده؛ شمارش خودکار تخصصی غیرفعال است\.",true\);return;\}/);
+  assert.match(source, /RadiatorOnnxDetector/);
+  assert.doesNotMatch(source, /RadiatorZeroShotDetector/);
+  assert.doesNotMatch(source, /مدل عمومی تشخیص اشیای متنی آماده است/);
 });
 
 
