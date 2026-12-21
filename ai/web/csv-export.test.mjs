@@ -10,6 +10,8 @@ const end = source.indexOf("\nfunction renderCount(", start);
 assert.notEqual(start, -1, "csvCell helper must exist in app.js");
 assert.notEqual(end, -1, "csvCell helper must remain before renderCount");
 const csvCell = vm.runInNewContext(source.slice(start, end) + "\ncsvCell");
+assert.notEqual(xlsxStart, -1, "XLSX builder must exist in app.js");
+const buildXlsxFiles = vm.runInNewContext(source.slice(xlsxStart, end) + "\nbuildXlsxFiles");
 
 test("quotes commas, quotes and line breaks", () => {
   assert.equal(csvCell('part, "A"\nsecond'), '"part, ""A""\nsecond"');
