@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const source = await readFile(new URL("./line-counter.js", import.meta.url), "utf8");
-const { RadiatorLineCounter } = await import(
+const { RadiatorLineCounter, maskIntersectionOverUnion } = await import(
   `data:text/javascript;base64,${Buffer.from(source).toString("base64")}`
 );
 
@@ -734,4 +734,44 @@ test("suppresses duplicate boxes by confidence while preserving source order for
   assert.equal(result.activeTracks[0].box, right);
   assert.equal(result.activeTracks[1].box, leftStrong);
   assert.deepEqual(result.activeTracks.map(track => track.id), [1, 2]);
+});
+
+
+const maskedBox = (x, y, maskData) => ({
+  x, y, width: 20, height: 20, score: 0.95,
+  mask: { data: maskData, width: 4, height: 4 },
+});
+
+test("mask IoU distinguishes instances with identical bounding boxes", () => {
+  const left = new Uint8Array([1,1,0,0, 1,1,0,0, 1,1,0,0, 1,1,0,0]);
+  const right = new Uint8Array([0,0,1,1, 0,0,1,1, 0,0,1,1, 0,0,1,1]);
+  assert.equal(maskIntersectionOverUnion(maskedBox(10,10,left), maskedBox(10,10,right)), 0);
+  assert.equal(maskIntersectionOverUnion(maskedBox(10,10,left), maskedBox(10,10,left)), 1);
+});
+
+test("keeps stable identities for overlapping boxes using instance masks", () => {
+  const leftMask = new Uint8Array([1,1,0,0, 1,1,0,0, 1,1,0,0, 1,1,0,0]);
+  const rightMask = new Uint8Array([0,0,1,1, 0,0,1,1, 0,0,1,1, 0,0,1,1]);
+  const counter = new RadiatorLineCounter({
+    line: { x1: 0, y1: 100, x2: 200, y2: 100 },
+    maxDistance: 50,
+    velocitySmoothing: 0,
+    iouWeight: 0,
+    maskWeight: 100,
+  });
+  const first = counter.update([
+    maskedBox(40, 40, leftMask),
+    maskedBox(40, 40, rightMask),
+  ]);
+  assert.equal(first.activeTracks.length, 2);
+  const idsByMask = new Map(first.activeTracks.map(track => [
+    track.box.mask.data[0] > 0 ? "left" : "right", track.id,
+  ]));
+  const next = counter.update([
+    maskedBox(40, 45, rightMask),
+    maskedBox(40, 45, leftMask),
+  ]);
+  assert.equal(next.activeTracks.length, 2);
+  assert.equal(next.activeTracks.find(track => track.box.mask.data[0] > 0).id, idsByMask.get("left"));
+  assert.equal(next.activeTracks.find(track => track.box.mask.data[2] > 0).id, idsByMask.get("right"));
 });
