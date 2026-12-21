@@ -49,6 +49,8 @@ jobs:
         run: node --test ai/model_qa/test_radiator_inference.mjs
       - name: Test dataset audit
         run: python -m unittest ai.model_qa.test_audit_dataset -v
+      - name: Test instance segmentation dataset audit
+        run: python -m unittest ai.model_qa.test_audit_instance_dataset -v
       - name: Test minimum dataset readiness
         run: python -m unittest ai.model_qa.test_check_training_readiness -v
       - name: Test visual dataset review
